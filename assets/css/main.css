@@ -1083,6 +1083,22 @@ button,
   white-space: nowrap;
 }
 
+/* The rule above takes the browser's own outline off every button and puts
+   nothing in its place, which left Send Message and Reset on the contact form
+   invisible to anyone tabbing through it (WCAG 2.4.7). Links and disclosures
+   take the same ring, so every control on the site shows focus one way.
+   focus-visible keeps it off mouse clicks and taps. */
+input[type='submit']:focus-visible,
+input[type='reset']:focus-visible,
+input[type='button']:focus-visible,
+button:focus-visible,
+.button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: solid 2px #ffffff;
+  outline-offset: 2px;
+}
+
 input[type='submit']:hover,
 input[type='reset']:hover,
 input[type='button']:hover,

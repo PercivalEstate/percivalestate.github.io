@@ -247,21 +247,6 @@
   margin-bottom: 0.75rem;
 }
 
-/* main.css sets `outline: 0` on every button and offers nothing in its place,
-   so a keyboard user tabbing through this page would have no idea where they
-   were.
-
-   Scoped to the campaign rather than fixed in main.css: the same gap exists on
-   the contact form on the home page, but that is a separate change to a shared
-   file and is recorded in TODO.md instead of being smuggled in here. */
-.campaign-page .button:focus-visible,
-.campaign-page button:focus-visible,
-.campaign-page a:focus-visible,
-.campaign-page summary:focus-visible {
-  outline: solid 2px #ffffff;
-  outline-offset: 2px;
-}
-
 /* Closed by default, so the page leads with the outcome and the case behind
    it is there for anyone who opens it. */
 .campaign-disclosure {
@@ -332,11 +317,6 @@
 
 .campaign-disclosure:hover {
   border-color: #ffffff;
-}
-
-.campaign-disclosure summary:focus-visible {
-  outline: solid 2px #ffffff;
-  outline-offset: 2px;
 }
 
 .campaign-disclosure p,
