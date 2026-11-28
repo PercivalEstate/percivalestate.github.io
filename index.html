@@ -64,36 +64,9 @@
       fetchpriority="high"
     />
 
-    <!-- Google tag (gtag.js) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-
-      // Consent Mode: analytics storage stays denied, so GA sets no cookie,
-      // until the visitor accepts in the banner that assets/js/consent.js
-      // shows. Granting a stored consent here rather than waiting for that
-      // file keeps the pageview from being missed.
-      gtag("consent", "default", { analytics_storage: "denied" });
-
-      try {
-        if (localStorage.getItem("pec-cookie-consent") === "granted") {
-          gtag("consent", "update", { analytics_storage: "granted" });
-        }
-      } catch (e) {
-        // Storage is blocked; the denied default stands.
-      }
-    </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-N85MHLCZ5L"
-    ></script>
-    <script>
-      gtag("js", new Date());
-
-      gtag("config", "G-N85MHLCZ5L");
-    </script>
+    <!-- Google Analytics is not loaded here. assets/js/consent.js loads it
+         only once a visitor has accepted, so somebody who declines or never
+         answers sends Google nothing and never downloads gtag.js. -->
 
     <!-- Self-hosted rather than fetched from Google; see assets/css/fonts.css
          for why. Preloading the two weights the hero uses starts them during
@@ -1388,10 +1361,12 @@
             cookies, Google Analytics counts your visit and records things like
             the pages you look at, the kind of device you are using and the
             country you are in. We see this only as totals for the whole site,
-            never as anything that identifies you, and if you decline then no
-            analytics cookies are set at all. Whichever you choose, our web host
-            and the third parties listed below receive your IP address as an
-            ordinary part of serving the page to you.
+            never as anything that identifies you. If you decline, or simply do
+            not answer, Google Analytics is not loaded at all and Google
+            receives nothing about your visit from us. Whichever you choose,
+            our web host receives your IP address as an ordinary part of
+            serving the page to you, and so does Airtable when you open a
+            section that shows one of its forms or tables.
           </p>
 
           <h3>Why we use it, and our lawful basis</h3>
@@ -1472,7 +1447,8 @@
             <li>
               <strong>Google Analytics</strong> &mdash; tells us how many people
               visit the site and which pages they read, but only if you accept
-              analytics cookies. Google is based in the United States, so this
+              analytics cookies; until then it is not loaded at all. Google is
+              based in the United States, so this
               information is transferred outside the UK and protected by the
               safeguards in Google's own data processing terms. We have not
               turned on any advertising features.

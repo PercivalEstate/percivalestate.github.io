@@ -1,16 +1,22 @@
-/* Cookie consent for Google Analytics.
+/* Cookie consent, and Google Analytics with it.
 
-   Under PECR the ICO treats analytics cookies as non-essential, so the gtag
-   snippet in each page's <head> starts with analytics_storage denied and GA
-   sets no cookie until someone accepts here. This file only ever moves consent
-   from denied to granted; declining simply leaves the default in place.
+   Under PECR the ICO treats analytics cookies as non-essential, so nothing of
+   Google's is loaded until a visitor accepts here: not gtag.js, and not a
+   single hit. The pages used to load the tag for everyone under Consent Mode
+   with analytics_storage denied. That set no cookie, but it still sent Google
+   a cookieless page_view for every visitor who declined or never answered --
+   measured in headless Chrome on 28 November 2026 -- which is not what the
+   banner says, and it put 183KB of gtag.js in front of all of them. Loading
+   the tag only on consent makes the banner literally true and keeps that
+   download for the people who said yes.
 
    The choice lives in localStorage rather than a cookie so that declining
-   really does leave nothing behind. */
+   leaves nothing behind but the answer itself. */
 
 (function () {
   var STORAGE_KEY = 'pec-cookie-consent';
   var POLICY_LINK = window.pecPrivacyPolicyHref || '#privacy-policy';
+  var GA_ID = 'G-N85MHLCZ5L';
 
   /* Private browsing and blocked site data make localStorage throw rather than
      return null, so every access is guarded. A visitor whose storage is
@@ -31,9 +37,37 @@
     }
   }
 
-  function grantAnalytics() {
-    if (typeof window.gtag !== 'function') return;
-    window.gtag('consent', 'update', { analytics_storage: 'granted' });
+  /* window.gtag is only defined from here, so the guarded track() calls
+     anywhere else on the site do nothing at all until a visitor has said yes
+     -- they cannot even queue an event for later. Advertising storage is
+     denied outright because no advertising feature is used, which is also
+     what the privacy policy says. */
+  function loadAnalytics() {
+    window['ga-disable-' + GA_ID] = false;
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', { analytics_storage: 'granted' });
+      return;
+    }
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+
+    window.gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(script);
   }
 
   function buildBanner() {
@@ -83,7 +117,7 @@
 
     accept.addEventListener('click', function () {
       saveChoice('granted');
-      grantAnalytics();
+      loadAnalytics();
       close();
     });
 
@@ -130,11 +164,8 @@
   function init() {
     var choice = readChoice();
 
-    /* The head snippet grants consent itself on a repeat visit so that the
-       pageview is not missed while this file loads; repeating it is harmless
-       and covers the case where that inline check could not read storage. */
     if (choice === 'granted') {
-      grantAnalytics();
+      loadAnalytics();
     } else if (choice !== 'denied') {
       showBanner();
     }
