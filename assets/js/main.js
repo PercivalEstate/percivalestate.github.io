@@ -94,6 +94,10 @@
       minHeight = iframe.getAttribute('data-min-height'),
       timeoutId;
 
+    // The placeholder holds the height the embed will take once it arrives,
+    // so the panel does not jump when one replaces the other.
+    if (spinner && minHeight) spinner.style.minHeight = minHeight + 'px';
+
     iframe.addEventListener('load', function () {
       window.clearTimeout(timeoutId);
       hide(spinner);

@@ -1220,6 +1220,49 @@ button {
   line-height: 2;
 }
 
+/* The home page's title block, formerly inline styles. The selectors reach
+   past every other rule that touches these elements -- the small-screen h1
+   size and `.inner > :last-child` included -- because the inline styles beat
+   those, and moving them here was not meant to change anything. */
+#header .content .inner {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+#header .content .inner h1 {
+  font-size: 2rem;
+}
+
+#header .content .inner p.estate-blocks {
+  margin: auto;
+  max-width: 650px;
+  font-size: 0.7rem;
+}
+
+#header .content .inner p.hero-join {
+  margin: auto;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+#header .content .inner p.hero-intro {
+  text-transform: none;
+  font-size: 1rem;
+  letter-spacing: 0;
+  max-width: 650px;
+  margin: auto;
+}
+
+#header .logo a {
+  border-bottom-color: transparent;
+}
+
+#header .logo img {
+  width: 83%;
+  height: 83%;
+  margin: 1px auto 0 auto;
+  display: block;
+}
+
 #header nav ul,
 #header .cta ul {
   display: flex;
@@ -1561,6 +1604,20 @@ body.is-preload #header .content .inner {
   text-transform: uppercase;
 }
 
+#footer p.footer-refer {
+  font-style: italic;
+}
+
+#footer .copyright.footer-about {
+  max-width: 700px;
+  margin: auto;
+  text-align: center;
+  padding: 30px 0 0 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.8rem;
+}
+
 body.is-article-visible #footer {
   transform: scale(0.95);
   filter: blur(0.1rem);
@@ -1677,6 +1734,16 @@ body.is-preload #footer {
   display: none;
 }
 
+#loadingPage .spinner {
+  margin-bottom: 5px;
+}
+
+#loadingPage p {
+  height: 25px;
+  text-align: center;
+  font-size: 1rem;
+}
+
 /* The spinner shown by the page overlay above and by each panel's embed
    placeholder. It replaces images/loading.gif: 47KB, 120x120, drawn at 50x50,
    asked for in eight places. Drawn from a border here instead -- no request,
@@ -1739,6 +1806,27 @@ body.is-preload .spinner {
   display: block;
   height: 0;
   width: 100%;
+}
+
+/* The spinner in front of each embed. main.js sets its min-height from the
+   iframe's data-min-height, so it holds exactly the space the embed will take
+   and the spinner sits in the middle of it. */
+.embed-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.embed-loading .spinner {
+  margin: 0 0 5px 0;
+}
+
+.embed-loading p {
+  height: 25px;
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
 }
 
 /* Shown by main.js in place of the spinner when an embed never arrives. */
