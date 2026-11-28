@@ -121,7 +121,6 @@
     <link rel="stylesheet" href="assets/css/main.css" />
     <link rel="stylesheet" href="assets/css/slideshow.css" />
     <link rel="stylesheet" href="assets/css/consent.css" />
-    <link rel="stylesheet" href="assets/css/campaign.css" />
 
     <!-- Only the PNG is declared. favicon.svg was not a vector at all: it
          wrapped a 180x180 raster, embedded twice over for a light/dark swap
@@ -255,32 +254,6 @@
             <li><a href="#contact">Contact</a></li>
           </ul>
         </nav>
-        <!-- Campaign notice for planning application P2026/1577/FUL.
-
-             After the nav rather than above the register button, and the
-             reason is a measurement rather than a preference: with the
-             cookie banner up the register button has 34px of clearance
-             above it on a 375x667 phone and 59px on a 320x568 one, so
-             anything inserted higher in the header puts a tap target back
-             underneath the banner -- the fault 56141a8 fixed. Here it
-             costs the existing layout nothing.
-
-             It carries the cta class so that the pill, the 44px rows and
-             the single-column stack under 480px all come from rules that
-             already exist. What puts the campaign in front of a first-time
-             visitor is the modal in assets/js/campaign-notice.js; this is
-             what stays once that has been dismissed. -->
-        <div class="cta campaign-notice">
-          <p class="campaign-notice-title">Save our community hall</p>
-          <p class="campaign-notice-text">
-            Islington Council has applied to permanently change Tompion
-            Community Hall from community use to office use. The Percival
-            Estate Community objects &mdash; you can object too.
-          </p>
-          <ul>
-            <li><a href="/save-our-community-hall/">Send your objection</a></li>
-          </ul>
-        </div>
       </header>
 
       <!-- Main -->
@@ -392,13 +365,14 @@
             24 October 2018, under application P2018/2521/FUL. The new cladding
             went up in 2020 and the flats were refitted the following spring.
             Tompion Community Hall, the community hall built as part of the estate,
-            stands at 42 Percival Street and has been leased to Islington
-            Council since 2009. It closed in June 2019 for refurbishment and,
-            by the Council&rsquo;s own account, has not been available for
-            community bookings since; the Council has now applied to turn it
-            permanently into offices. See
-            <a href="/save-our-community-hall/">Save Tompion Community Hall</a>
-            for the application and how to object.
+            stands on Percival Street and has been leased to Islington Council
+            since 2009. It closed in June 2019 for refurbishment and, by the
+            Council&rsquo;s own account, has not been available for community
+            bookings since. On 12 November 2026 Islington&rsquo;s Planning
+            Committee approved the Council&rsquo;s own application to turn it
+            into offices:
+            <a href="/save-our-community-hall/">what happened to the Community
+              Hall</a>.
           </p>
 
           <h3 class="major">History of the Percival Estate</h3>
@@ -1370,7 +1344,7 @@
 
         <article id="privacy-policy">
           <h2 class="major">Privacy Policy</h2>
-          <p><strong>Last updated:</strong> 4 September 2026</p>
+          <p><strong>Last updated:</strong> 28 November 2026</p>
 
           <h3>Who we are</h3>
           <p>
@@ -1414,28 +1388,17 @@
             choose to write in your message.
           </p>
           <p>
-            <strong>When you use the objection tool.</strong> Our
-            <a href="/save-our-community-hall/"
-              >Save Tompion Community Hall</a
-            >
-            page builds a planning objection for you inside your own
-            browser. Your name, your address, the building you live in, how
-            you would use the Community Hall and anything you write yourself stay on
-            your device. The page itself sends them nowhere and we never
-            see what you type into it: the finished objection is handed to
-            your own email app or to your clipboard, and it is yours to
-            send.
-          </p>
-          <p>
-            <strong>The objection email itself.</strong> The email that
-            page prepares is addressed to Islington Council&rsquo;s planning
-            team and copies us at
+            <strong>If you objected to the Community Hall application.</strong>
+            While planning application P2026/1577/FUL was open, our
+            <a href="/save-our-community-hall/">Tompion Community Hall</a>
+            page built objections inside residents&rsquo; own browsers and
+            sent nothing to us itself. The email it prepared was addressed to
+            Islington Council&rsquo;s planning team and copied us at
             <a href="mailto:tra@percivalestate.com">tra@percivalestate.com</a>,
-            so that we can count how many residents have objected. So if you
-            send it as it stands, we do receive your objection, with your
-            name and address in it, as an ordinary email from you. You can
-            delete our address in your email app before you send, and your
-            objection still reaches the Council.
+            so that we could count how many residents objected. If you sent it
+            with our address left in, we received your objection, with your
+            name and address in it, as an ordinary email from you. The
+            application has been decided and the tool has been taken down.
           </p>
           <p>
             <strong>When you simply visit.</strong> If you accept analytics
@@ -1477,11 +1440,10 @@
             <li>
               <strong>To count objections to planning application
               P2026/1577/FUL</strong>
-              and follow the application up, from the copy of your objection
-              that reaches us if you leave our address in the email. Our
-              lawful basis is our legitimate interest in representing
-              residents on planning matters affecting the estate. You can ask
-              us to delete your objection at any time.
+              and follow the application up, from the copies of objections
+              that reached us. Our lawful basis is our legitimate interest in
+              representing residents on planning matters affecting the estate.
+              You can ask us to delete your objection at any time.
             </li>
             <li>
               <strong>To see how this website is being used</strong>, so that we
@@ -1819,6 +1781,5 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/slideshow.js"></script>
     <script src="assets/js/consent.js"></script>
-    <script src="assets/js/campaign-notice.js"></script>
   </body>
 </html>
