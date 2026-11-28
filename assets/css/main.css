@@ -895,6 +895,15 @@ ul.icons li a .icon-glyph {
   width: 1.1rem;
 }
 
+/* Holds the <symbol>s the glyphs above draw from. Collapsed rather than
+   display: none, which some browsers have refused to render <use> from. */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 ul.icons li a:hover {
   background-color: rgba(255, 255, 255, 0.075);
 }
