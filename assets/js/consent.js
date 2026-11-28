@@ -10,6 +10,12 @@
    the tag only on consent makes the banner literally true and keeps that
    download for the people who said yes.
 
+   Declining after having accepted -- through "change your cookie choice" in
+   the privacy policy -- switches the tag off for the rest of the page and
+   deletes the cookies it set. Before this, Decline only recorded the answer:
+   the tag carried on until the page was left, and the _ga cookies stayed for
+   their full two years.
+
    The choice lives in localStorage rather than a cookie so that declining
    leaves nothing behind but the answer itself. */
 
@@ -70,6 +76,40 @@
     document.head.appendChild(script);
   }
 
+  /* ga-disable is Google's own opt-out switch and stops any further hit from
+     this page; the consent update stops the tag writing cookies again. */
+  function stopAnalytics() {
+    window['ga-disable-' + GA_ID] = true;
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', { analytics_storage: 'denied' });
+    }
+
+    deleteAnalyticsCookies();
+  }
+
+  /* GA sets _ga and _ga_<id> on the widest domain it can, so each one is
+     expired on the bare host and on every parent domain short of the top
+     level -- for percivalestate.com, that is the host and .percivalestate.com. */
+  function deleteAnalyticsCookies() {
+    var parts = window.location.hostname.split('.');
+    var domains = [''];
+
+    for (var i = 0; i < parts.length - 1; i++) {
+      domains.push('; domain=' + parts.slice(i).join('.'));
+    }
+
+    document.cookie.split(';').forEach(function (pair) {
+      var name = pair.split('=')[0].trim();
+      if (!/^_ga(_|$)/.test(name)) return;
+
+      domains.forEach(function (domain) {
+        document.cookie =
+          name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + domain;
+      });
+    });
+  }
+
   function buildBanner() {
     var banner = document.createElement('div');
     banner.id = 'cookie-banner';
@@ -123,6 +163,7 @@
 
     decline.addEventListener('click', function () {
       saveChoice('denied');
+      stopAnalytics();
       close();
     });
 
@@ -163,6 +204,14 @@
 
   function init() {
     var choice = readChoice();
+
+    /* Left by the Community Hall notice, which has gone. Cleared so that the
+       consent answer is the only thing the privacy policy has to mention. */
+    try {
+      window.localStorage.removeItem('pec-campaign-notice');
+    } catch (e) {
+      /* Storage is blocked, so there is nothing stored to clear. */
+    }
 
     if (choice === 'granted') {
       loadAnalytics();
