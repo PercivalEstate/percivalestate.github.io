@@ -4,9 +4,15 @@ Percival Estate Community
 
 # Start Here:
 
-1. Right click index.html
-2. Select Open with Live Server
-3. http://127.0.0.1:5500/index.html
+Serve the repository root with any static server, for example:
+
+```
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+and open http://127.0.0.1:8765/. Opening the files straight from disk is not
+enough: some paths are root-relative, such as the icons and everything under
+`/save-our-community-hall/`.
 
 # Build
 
