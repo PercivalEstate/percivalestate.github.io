@@ -3,32 +3,6 @@
 
   var $body = document.querySelector('body');
   var $loadingPage = document.getElementById('loadingPage');
-  !(function () {
-    function t(t) {
-      this.el = t;
-      for (
-        var n = t.className.replace(/^\s+|\s+$/g, '').split(/\s+/), i = 0;
-        i < n.length;
-        i++
-      )
-        e.call(this, n[i]);
-    }
-    // ... [existing classList polyfill code] ...
-  })();
-
-  // canUse
-  window.canUse = function (p) {
-    if (!window._canUse) window._canUse = document.createElement('div');
-    var e = window._canUse.style,
-      up = p.charAt(0).toUpperCase() + p.slice(1);
-    return (
-      p in e ||
-      'Moz' + up in e ||
-      'Webkit' + up in e ||
-      'O' + up in e ||
-      'ms' + up in e
-    );
-  };
 
   // Whether the visitor has asked their system for less motion. Read once
   // at startup: the slideshow only ever decides this at the point it would
@@ -39,14 +13,6 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   }
-
-  // window.addEventListener
-  (function () {
-    if ('addEventListener' in window) return;
-    window.addEventListener = function (type, f) {
-      window.attachEvent('on' + type, f);
-    };
-  })();
 
   // Slideshow Background.
   (function () {
@@ -164,7 +130,7 @@
     // other twelve would be pure waste -- which is what used to happen to
     // anyone who had asked their system for less motion.
     function willRotate() {
-      return canUse('transition') && !prefersReducedMotion();
+      return !prefersReducedMotion();
     }
 
     // Fetched just ahead of the rotation rather than all at once. Thirteen
@@ -198,8 +164,6 @@
 
       $bgs[pos].classList.add('visible');
       $bgs[pos].classList.add('top');
-
-      if (!canUse('transition')) return;
 
       // The first image is showing by now, so returning here leaves a still
       // background rather than an empty one. slideshow.css stops the pan on
