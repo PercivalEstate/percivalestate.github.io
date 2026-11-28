@@ -81,6 +81,10 @@ zero-diff result.
 
 ## Commits
 
-One change per commit, and the message says why rather than what. Several
-commits record a measurement or a quotation that justified the change; keep that
-habit, because it is what stopped the same questions being reopened.
+One change per commit, and the message says why rather than what. Record the
+measurement or the quotation that justified a change in its message; that habit
+is what stops the same questions being reopened.
+
+The history before 24 November 2026 was squashed into one commit for privacy
+reasons. Do not try to restore it or cite its hashes; where its reasoning
+mattered, it is in TODO.md or in a comment beside the code.
