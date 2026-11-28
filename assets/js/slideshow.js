@@ -171,6 +171,13 @@
       if (prefersReducedMotion()) return;
 
       window.setInterval(function () {
+        // Nobody sees the backdrop of a tab that is not showing, and each
+        // tick can fetch the next image, so a page left open behind another
+        // would download the whole rotation unseen. Skipping the tick pauses
+        // both; the rotation carries on from where it was when the tab is
+        // looked at again. Nothing changes while the page is on screen.
+        if (document.hidden) return;
+
         // Checked per tick rather than once, since $bgs can still grow if
         // images finish loading after the failsafe started the slideshow.
         if ($bgs.length < 2) return;
