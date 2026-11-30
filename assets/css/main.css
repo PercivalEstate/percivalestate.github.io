@@ -1324,6 +1324,54 @@ button {
   border-left: 0;
 }
 
+/* The notice under the nav that points at the Community Hall page. It carries
+   the cta class, so its pill, its 44px rows and its single-column stack under
+   480px are the register button's; these rules only set the text and swap
+   white for the estate green. They were campaign.css's rules for the campaign
+   notice that stood in the same place until 28 November 2026, moved here
+   because the home page no longer loads campaign.css. */
+#header .hall-notice {
+  max-width: 100%;
+}
+
+#header .hall-notice .hall-notice-title {
+  text-transform: uppercase;
+  letter-spacing: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+}
+
+#header .hall-notice .hall-notice-text {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-width: 30rem;
+  margin: 0 auto 1.25rem auto;
+}
+
+#header .hall-notice ul {
+  border-color: #288548;
+  margin-left: auto;
+  margin-right: auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+#header .hall-notice ul li a {
+  background-color: #288548;
+  font-weight: 600;
+}
+
+#header .hall-notice ul li a:hover {
+  background-color: #2f9c55;
+}
+
+#header .hall-notice ul li a:active {
+  background-color: #35b061;
+}
+
 body.is-article-visible #header {
   transform: scale(0.95);
   filter: blur(0.1rem);
