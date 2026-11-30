@@ -328,3 +328,72 @@
 .campaign-disclosure > :last-child {
   margin-bottom: 0;
 }
+
+/* -------------------------------------------------------------------------
+   How you can help
+   ------------------------------------------------------------------------- */
+
+/* Each action is a button that starts the email or the calendar entry, so a
+   resident on a phone does not have to copy an address or a date. The list
+   keeps its numbers, which match the residents' update. */
+.campaign-help > li {
+  margin-bottom: 1.75rem;
+}
+
+.campaign-help > li > p {
+  margin-bottom: 0.75rem;
+}
+
+.campaign-help > li > :last-child {
+  margin-bottom: 0;
+}
+
+.campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.campaign-actions-label {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+
+/* main.css holds a button to one line at a fixed height, and a label like
+   "Tell us you're coming" in its uppercase, wide-spaced type runs past the
+   edge of a 320px phone. These wrap instead, and never drop below 44px.
+   Two classes deep, so they also beat main.css's pointer: coarse height. */
+.campaign-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 44px;
+  line-height: 1.3;
+  white-space: normal;
+  padding: 0.6rem 1.1rem;
+  letter-spacing: 0.12rem;
+  border-bottom: 0;
+}
+
+/* The estate green, as on the home page's notice, rather than main.css's
+   white primary: white on this panel reads as a disabled field. */
+.campaign-actions .button.primary {
+  background-color: #288548;
+  box-shadow: none;
+  color: #ffffff !important;
+}
+
+.campaign-actions .button.primary:hover {
+  background-color: #2f9c55;
+}
+
+.campaign-actions .button.primary:active {
+  background-color: #35b061;
+}
+
+.campaign-small {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}

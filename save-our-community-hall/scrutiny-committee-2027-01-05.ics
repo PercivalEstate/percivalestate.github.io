@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Percival Estate Community//percivalestate.com//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:homes-communities-scrutiny-2027-01-05@percivalestate.com
+DTSTAMP:20261130T120000Z
+DTSTART:20270105T193000Z
+DTEND:20270105T213000Z
+SUMMARY:Islington Homes and Communities Scrutiny Committee
+LOCATION:Islington Town Hall\, Upper Street\, London N1 2UD (to be confirme
+ d)
+DESCRIPTION:Percival Estate residents are going to show support for Tompion
+  Community Hall. The Council confirms the room when it publishes the agend
+ a. Details: https://percivalestate.com/save-our-community-hall/
+URL:https://percivalestate.com/save-our-community-hall/
+END:VEVENT
+END:VCALENDAR
