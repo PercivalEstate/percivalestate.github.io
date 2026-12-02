@@ -199,24 +199,31 @@
             <p class="hero-join">Join your neighbours</p>
             <p class="hero-intro">
               A new community organisation giving a voice to local residents and
-              improving life on the estate. Register your interest below:
+              improving life on the estate.
             </p>
           </div>
         </div>
         <!-- A call to action rather than a navigation region: a landmark
              holding a single link is noise to anyone browsing by landmark,
              and with one <nav> left on the page it needs no label to tell
-             it apart from another. -->
+             it apart from another.
+
+             While the legal challenge to P2026/1577/FUL runs it points at
+             the Community Hall page, and Register moves into the nav beside
+             About; TODO.md says when it goes back. It is the one tap target
+             above the nav, so it is on screen without scrolling on a phone,
+             which a notice under the nav was not. -->
         <div class="cta">
           <ul>
             <li class="glow">
-              <a href="#register">Register</a>
+              <a href="/save-our-community-hall/">Save Tompion Community Hall</a>
             </li>
           </ul>
         </div>
         <nav>
           <ul>
             <li><a href="#about">About</a></li>
+            <li><a href="#register">Register</a></li>
             <li><a href="#news">News</a></li>
             <li><a href="#facilities">Facilities</a></li>
             <li>
@@ -227,29 +234,6 @@
             <li><a href="#contact">Contact</a></li>
           </ul>
         </nav>
-        <!-- Points at the Community Hall page while the legal challenge to
-             P2026/1577/FUL runs; TODO.md says when it comes down.
-
-             After the nav rather than above the register button, where the
-             campaign notice stood until 28 November 2026, and for the reason
-             it recorded: with the cookie banner up, the register button has
-             little room above the banner on a small phone, so anything
-             inserted higher in the header puts a tap target back underneath
-             it.
-
-             It carries the cta class so that the pill, the 44px rows and the
-             single-column stack under 480px all come from rules that already
-             exist; main.css adds only the text and the green. -->
-        <div class="cta hall-notice">
-          <p class="hall-notice-title">Tompion Community Hall</p>
-          <p class="hall-notice-text">
-            Residents are challenging the Council&rsquo;s decision to turn our
-            community hall into offices.
-          </p>
-          <ul>
-            <li><a href="/save-our-community-hall/">The legal challenge</a></li>
-          </ul>
-        </div>
       </header>
 
       <!-- Main -->

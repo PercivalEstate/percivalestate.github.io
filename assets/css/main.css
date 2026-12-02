@@ -1324,54 +1324,6 @@ button {
   border-left: 0;
 }
 
-/* The notice under the nav that points at the Community Hall page. It carries
-   the cta class, so its pill, its 44px rows and its single-column stack under
-   480px are the register button's; these rules only set the text and swap
-   white for the estate green. They were campaign.css's rules for the campaign
-   notice that stood in the same place until 28 November 2026, moved here
-   because the home page no longer loads campaign.css. */
-#header .hall-notice {
-  max-width: 100%;
-}
-
-#header .hall-notice .hall-notice-title {
-  text-transform: uppercase;
-  letter-spacing: 0.2rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem 0;
-}
-
-#header .hall-notice .hall-notice-text {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  max-width: 30rem;
-  margin: 0 auto 1.25rem auto;
-}
-
-#header .hall-notice ul {
-  border-color: #288548;
-  margin-left: auto;
-  margin-right: auto;
-  width: max-content;
-  max-width: 100%;
-}
-
-#header .hall-notice ul li a {
-  background-color: #288548;
-  font-weight: 600;
-}
-
-#header .hall-notice ul li a:hover {
-  background-color: #2f9c55;
-}
-
-#header .hall-notice ul li a:active {
-  background-color: #35b061;
-}
-
 body.is-article-visible #header {
   transform: scale(0.95);
   filter: blur(0.1rem);
@@ -1470,12 +1422,17 @@ body.is-preload #header .content .inner {
   }
 }
 
-/* Portrait tablets and narrow windows. Seven links at the base rule's 7.5rem
-   minimum come to about 940px, so between the phone stack (480px and under)
-   and that width the row ran off both edges: on an iPad held upright About
-   started left of the screen, where no scrolling reaches it. Letting the row
-   wrap keeps every link on screen; it fits on one row from about 700px. */
-@media screen and (min-width: 481px) and (max-width: 900px) {
+/* Portrait tablets and narrow windows. Eight links at the base rule's 7.5rem
+   minimum run past 1,000px, so between the phone stack (480px and under) and
+   that width the row ran off both edges: on an iPad held upright About
+   started left of the screen, where no scrolling reaches it, and with eight
+   links the row still overflowed at 980px. Letting the row wrap keeps every
+   link on screen.
+
+   Where it wraps, the middle line main.js asks for with an even number of
+   links no longer lands on a border, and cut through a link by up to 173px
+   (measured at 481px), so it is dropped here and the border put back. */
+@media screen and (min-width: 481px) and (max-width: 1080px) {
   #header nav ul {
     flex-wrap: wrap;
     justify-content: center;
@@ -1487,6 +1444,14 @@ body.is-preload #header .content .inner {
     height: 44px;
     line-height: 44px;
     padding: 0 0.9rem;
+  }
+
+  #header nav.use-middle:after {
+    display: none;
+  }
+
+  #header nav.use-middle ul li.is-middle {
+    border-left: solid 1px #ffffff;
   }
 }
 
