@@ -152,6 +152,16 @@
                 >See it on the Council&rsquo;s planning register</a
               >
             </p>
+
+            <!-- Something to do before the first scroll: the actions are the
+                 fifth section down. Here, rather than under the photograph,
+                 they come before it on a phone. -->
+            <p class="campaign-actions campaign-jump">
+              <a class="button primary" href="#help">How you can help</a>
+              <a class="button" href="/save-our-community-hall/press-release/"
+                >Press release</a
+              >
+            </p>
           </div>
 
           <figure class="campaign-figure">
@@ -172,57 +182,91 @@
 
         <h2>Key dates</h2>
 
-        <ul>
-          <li>
-            <strong>Monday 14 December:</strong> the Council&rsquo;s reply to
-            our letter is due.
+        <!-- Done steps keep a filled marker and the past tense; is-next marks
+             the next date. Move is-next along as each date passes (TODO.md). -->
+        <ol class="campaign-timeline">
+          <li class="is-done">
+            <span class="timeline-date">12 November</span>
+            The Planning Committee approved the Council&rsquo;s application.
+          </li>
+          <li class="is-done">
+            <span class="timeline-date">26 November</span>
+            The decision notice was issued.
+          </li>
+          <li class="is-done">
+            <span class="timeline-date">30 November</span>
+            We sent the Council a letter before claim.
+          </li>
+          <li class="is-next">
+            <span class="timeline-date"
+              >Monday 14 December <span class="timeline-badge">Next</span></span
+            >
+            The Council&rsquo;s reply to our letter is due.
           </li>
           <li>
-            <strong>Tuesday 5 January 2027, 7.30pm:</strong> the
-            Council&rsquo;s Homes and Communities Scrutiny Committee meets. Its
-            17 December meeting has been cancelled.
+            <span class="timeline-date">Tuesday 5 January 2027, 7.30pm</span>
+            The Council&rsquo;s Homes and Communities Scrutiny Committee meets.
+            Its 17 December meeting has been cancelled.
           </li>
           <li>
-            <strong>Thursday 7 January 2027:</strong> the deadline for a claim
-            to the court.
+            <span class="timeline-date">Thursday 7 January 2027</span>
+            The deadline for a claim to the court.
           </li>
-        </ul>
+        </ol>
 
         <h2>What happened</h2>
 
         <p>
-          The decision notice was issued on 26 November. We have since gone
-          through the recording of the meeting and the Council&rsquo;s own
-          records, and some of what councillors were told does not match the
-          Council&rsquo;s own documents. For example:
+          We have been through the recording of the meeting and the
+          Council&rsquo;s own records. Some of what councillors heard does not
+          match the Council&rsquo;s own documents:
         </p>
 
-        <ul>
+        <ul class="campaign-claims">
           <li>
-            They were told the Council had already approved reducing its
-            community centres &ldquo;because they were all underused&rdquo;.
-            <strong>We can find no such decision.</strong> The asset plan the
-            Executive adopted in January 2025 said that &ldquo;not all centres
-            are well used&rdquo; and that there was &ldquo;potential to
-            rationalise&rdquo; them, but that &ldquo;the first step is to
-            understand local needs and priorities&rdquo;. The Council&rsquo;s own list of upcoming decisions shows that its decision on the future
-            of community centres has been put off.
+            <p class="claim-said">
+              <span class="claim-label">Said at the meeting</span>
+              The Council had already approved reducing its community centres
+              &ldquo;because they were all underused&rdquo;.
+            </p>
+            <p class="claim-found">
+              <span class="claim-label">What we found</span>
+              <strong>No such decision.</strong> The asset plan the Executive
+              adopted in January 2025 said that &ldquo;not all centres are well
+              used&rdquo; and that there was &ldquo;potential to
+              rationalise&rdquo; them, but that &ldquo;the first step is to
+              understand local needs and priorities&rdquo;. The Council&rsquo;s
+              own list of upcoming decisions shows that its decision on the
+              future of community centres has been put off.
+            </p>
           </li>
           <li>
-            They were told residents don&rsquo;t ask to use their estate&rsquo;s
-            centre. <strong>Residents have asked since 2023, and offered to run
-            it.</strong>
+            <p class="claim-said">
+              <span class="claim-label">Said at the meeting</span>
+              Residents don&rsquo;t ask to use their estate&rsquo;s centre.
+            </p>
+            <p class="claim-found">
+              <span class="claim-label">What we found</span>
+              <strong>Residents have asked since 2023, and offered to run
+              it.</strong>
+            </p>
           </li>
           <li>
-            Residents&rsquo; objections were described as &ldquo;copied&rdquo;
-            and possibly &ldquo;AI generated&rdquo;. <strong>Most of them were
-            in residents&rsquo; own words.</strong>
+            <p class="claim-said">
+              <span class="claim-label">Said at the meeting</span>
+              Residents&rsquo; objections were &ldquo;copied&rdquo;, and possibly
+              &ldquo;AI generated&rdquo;.
+            </p>
+            <p class="claim-found">
+              <span class="claim-label">What we found</span>
+              <strong>Most of them were in residents&rsquo; own words.</strong>
+            </p>
           </li>
         </ul>
 
         <h2>What we have done</h2>
 
-        <ul>
+        <ul class="campaign-done">
           <li>
             On 30 November we sent the Council a formal letter before claim.
             It is the first step towards a judicial review, a challenge in the
@@ -244,7 +288,7 @@
           <li>We are asking lawyers for advice.</li>
         </ul>
 
-        <h2>How you can help</h2>
+        <h2 id="help">How you can help</h2>
 
         <p>
           Each button opens your email with the message started for you, so
@@ -387,7 +431,7 @@
           <a href="mailto:saiqa.pandor@islington.gov.uk" target="_blank" rel="noopener">saiqa.pandor@islington.gov.uk</a>, copying us in.
         </p>
 
-        <p>
+        <p class="campaign-note">
           <strong>Please don&rsquo;t write to members of the Planning
           Committee.</strong> If the application is heard again, the same
           councillors may decide it.
