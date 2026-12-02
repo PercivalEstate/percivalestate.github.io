@@ -1,0 +1,8 @@
+# GitHub Pages runs every push through Jekyll, which publishes every file it is
+# not told to leave out -- Markdown included, rendered as HTML at /NAME and
+# /NAME.html as well as /NAME.md. These are notes for whoever maintains the
+# site, not pages for residents. The site itself needs no Jekyll settings.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - TODO.md

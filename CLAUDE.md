@@ -1,14 +1,23 @@
 # Notes for Claude
 
-Open work is in [TODO.md](TODO.md). Read it before proposing anything — several
-items there were investigated in depth and the reasoning is recorded so it does
-not have to be redone.
+Open work is in `TODO.md`. Read it before proposing anything — several items
+there were investigated in depth and the reasoning is recorded so it does not
+have to be redone.
+
+`TODO.md` is gitignored and exists only in the maintainer's working copy. This
+repository is public: every tracked file, and every commit message, can be read
+on GitHub by anyone. Never `git add -f` it, and keep residents' details, staff
+names and anything else not meant for publication out of tracked files and
+commit messages. If `TODO.md` is missing, ask for it rather than recreating it.
 
 ## What this is
 
 A one-page static site for a residents' association, served by GitHub Pages from
-`main` at percivalestate.com. Pushing to `main` deploys. There is no build step:
-`assets/css/main.css` is the file that ships, not a compiled artefact.
+`main` at percivalestate.com. Pushing to `main` deploys. There is no build step of
+our own: `assets/css/main.css` is the file that ships, not a compiled artefact.
+GitHub Pages does run the repository through Jekyll, which publishes anything it
+is not told to leave out, so a new notes file at the root needs adding to
+`exclude` in `_config.yml`.
 
 The audience is residents of a council estate, many reading on a phone, some on
 mobile data. Page weight and mobile behaviour matter more here than they would on

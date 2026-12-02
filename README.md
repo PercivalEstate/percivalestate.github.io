@@ -18,7 +18,8 @@ enough: some paths are root-relative, such as the icons and everything under
 
 There is no build step. The files in this repository are what GitHub Pages
 serves, so `assets/css/main.css` is edited directly rather than compiled from
-anything.
+anything. `_config.yml` only tells GitHub Pages' Jekyll run which notes files
+to leave off the site.
 
 # Dependencies
 
@@ -35,8 +36,8 @@ anything.
 
 # Open work
 
-See [TODO.md](TODO.md) for the current backlog, and [CLAUDE.md](CLAUDE.md)
-for how the repository is put together and how to verify a change.
+The backlog is kept outside the repository. See [CLAUDE.md](CLAUDE.md) for
+how the repository is put together and how to verify a change.
 
 # Known Issues
 
