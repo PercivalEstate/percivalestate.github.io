@@ -92,6 +92,7 @@
   function watchEmbed(iframe, src) {
     var spinner = document.getElementById(iframe.getAttribute('data-spinner')),
       minHeight = iframe.getAttribute('data-min-height'),
+      fallback = null,
       timeoutId;
 
     // The placeholder holds the height the embed will take once it arrives,
@@ -102,6 +103,14 @@
       window.clearTimeout(timeoutId);
       hide(spinner);
 
+      // A slow embed can still arrive after the timeout below has given up on
+      // it, and then the "could not be loaded" line would sit under a form
+      // that plainly has loaded.
+      if (fallback) {
+        fallback.parentNode.removeChild(fallback);
+        fallback = null;
+      }
+
       // Airtable embeds report no height of their own, so the panel would
       // collapse around a zero-height frame without this.
       if (minHeight) iframe.style.minHeight = minHeight + 'px';
@@ -110,9 +119,9 @@
     timeoutId = window.setTimeout(function () {
       hide(spinner);
 
-      var fallback = document.createElement('p'),
-        link = document.createElement('a');
+      var link = document.createElement('a');
 
+      fallback = document.createElement('p');
       fallback.className = 'embed-fallback';
 
       link.href = src;
