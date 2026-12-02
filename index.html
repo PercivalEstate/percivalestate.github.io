@@ -140,6 +140,19 @@
       }
     </script>
 
+    <!-- Google takes the site name shown above search results from WebSite
+         structured data on the home page; Organization alone left it showing
+         the bare domain. alternateName gives it acceptable fallbacks. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Percival Estate Community",
+        "alternateName": ["Percival Estate", "percivalestate.com"],
+        "url": "https://percivalestate.com/"
+      }
+    </script>
+
     <noscript
       ><link rel="stylesheet" href="assets/css/noscript.css"
     /></noscript>
