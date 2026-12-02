@@ -65,9 +65,17 @@ that was covered on a common phone size.
 
 ```
 python3 -m http.server 8765 --bind 127.0.0.1
+prof=$(mktemp -d)
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --remote-debugging-port=9222 --user-data-dir=/tmp/prof about:blank
+  --headless=new --remote-debugging-port=0 --user-data-dir="$prof" about:blank
+# the port Chrome picked is the first line of "$prof/DevToolsActivePort"
 ```
+
+Other sessions on this machine run Chrome too. A fixed port such as 9222, or a
+shared profile path, lets a leftover Chrome be driven by the next script by
+mistake. Kill Chrome and delete the profile however the script ends, from an
+exit handler rather than a last line, and check afterwards that
+`pgrep -fl "user-data-dir=$prof"` finds nothing.
 
 Three things that will otherwise waste a session:
 
