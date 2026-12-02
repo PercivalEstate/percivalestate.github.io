@@ -173,6 +173,14 @@
   margin-top: 0.6rem;
 }
 
+/* The press release's terms for reusing its photograph, on a line of their
+   own under the caption. */
+.campaign-figure .campaign-figure-credit {
+  display: block;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
 /* The photograph costs first-screen space, which is the one thing this page
    cannot spare. Above 736px there is room to set it beside the opening lines
    instead of under them, and then it costs nothing at all: the row is as tall
