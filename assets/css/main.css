@@ -1470,6 +1470,24 @@ body.is-preload #header .content .inner {
   }
 }
 
+/* Portrait tablets and narrow windows. Seven links at the base rule's 7.5rem
+   minimum come to about 940px, so between the phone stack (480px and under)
+   and that width the row ran off both edges: on an iPad held upright About
+   started left of the screen, where no scrolling reaches it. Letting the row
+   wrap keeps every link on screen; it fits on one row from about 700px. */
+@media screen and (min-width: 481px) and (max-width: 900px) {
+  #header nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  #header nav ul li a {
+    min-width: 0;
+    padding: 0 0.9rem;
+  }
+}
+
 /* Landscape phones. Height, not width, is the scarce dimension here: the stock
    hero pushes the register button and the nav off the bottom of the screen,
    and the nav bar's fixed 7.5rem columns add up to more than the viewport is
