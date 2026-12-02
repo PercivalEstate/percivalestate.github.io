@@ -807,3 +807,205 @@
     font-size: 1.05rem;
   }
 }
+
+/* -------------------------------------------------------------------------
+   The Planning Committee meeting page: the webcast with its transcript
+   ------------------------------------------------------------------------- */
+
+/* On a narrow screen the player stays at the top while the transcript
+   scrolls under it, so the line being spoken and the picture are both in
+   view. Not on a short landscape phone, where a sticky 16:9 video would fill
+   the screen. Its height is capped at 30vh: at full column width on a
+   desktop window it covered 55% of the window, and the browser's Find, which
+   scrolls a match to the middle, put matches behind it. Wide screens give
+   the player a column of its own instead (below). */
+.meeting-player {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #22272b;
+  padding: 0.75rem 0 0.5rem 0;
+  margin-bottom: 1rem;
+  border-bottom: solid 1px rgba(255, 255, 255, 0.15);
+}
+
+@media screen and (max-height: 500px) {
+  .meeting-player {
+    position: static;
+  }
+}
+
+.meeting-player video {
+  display: block;
+  width: min(100%, calc(30vh * 16 / 9));
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  background-color: #000000;
+  border-radius: 4px;
+}
+
+.meeting-video-error {
+  margin: 0;
+  padding: 1rem;
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+
+.meeting-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem;
+}
+
+/* main.css sets labels in spaced capitals for forms; here that pushed the
+   controls onto two lines and made the stuck player a third of a phone
+   screen. */
+.meeting-follow {
+  display: inline-flex;
+  align-items: center;
+}
+
+.meeting-controls label {
+  margin: 0;
+  padding-left: 2.25rem;
+  padding-right: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  line-height: 1.65rem;
+  text-transform: none;
+}
+
+.meeting-speeds {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.meeting-speeds button {
+  padding: 0 0.55rem;
+  letter-spacing: 0.05rem;
+}
+
+.meeting-speeds button[aria-pressed='true'] {
+  background-color: #288548;
+  box-shadow: none;
+}
+
+.meeting-about {
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.meeting-about summary {
+  cursor: pointer;
+  padding: 0.6rem 0;
+}
+
+/* Each speaker's turn. scroll-margin-top keeps a turn reached by a #t= link
+   from landing under the sticky player when the script isn't running. */
+.meeting-turn {
+  padding: 0.5rem 0.75rem;
+  margin: 0 -0.75rem 0.25rem -0.75rem;
+  border-left: solid 3px transparent;
+  border-radius: 2px;
+  scroll-margin-top: 45vw;
+}
+
+.meeting-turn.is-now {
+  border-left-color: #35b061;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.meeting-who {
+  margin: 0 0 0.15rem 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05rem;
+}
+
+.meeting-time {
+  margin-right: 0.5rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.meeting-words {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.meeting-words span {
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.meeting-words span.is-now {
+  background-color: rgba(53, 176, 97, 0.35);
+}
+
+@media (hover: hover) {
+  .meeting-words span:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.meeting-credit {
+  margin: 0.4rem 0 0 0;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.meeting-notice {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* When neither the Council's webcast nor our copy will play, the note takes
+   the player's place. A class rather than the hidden attribute, because the
+   display: block above would override hidden. */
+.meeting-player.no-video video,
+.meeting-player.no-video .meeting-controls {
+  display: none;
+}
+
+/* Wide screens: two columns, the player in its own column on the left,
+   stuck in view, and the transcript on the right at the usual measure. The
+   player never overlaps the text, so a line reached by Find or by a #t= link
+   is never hidden. The player is third in the source, so on a phone it comes
+   after the introduction; here it is placed in column 1 across all five
+   rows, and the other five items fill column 2 in order. */
+@media screen and (min-width: 1200px) {
+  .meeting-page .campaign-panel {
+    width: 74rem;
+  }
+
+  .meeting-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+    column-gap: 2.5rem;
+  }
+
+  .meeting-columns > * {
+    grid-column: 2;
+  }
+
+  .meeting-columns > .meeting-player {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    align-self: start;
+    top: 1.5rem;
+    padding-top: 0;
+    border-bottom: 0;
+  }
+
+  .meeting-player video {
+    width: 100%;
+  }
+
+  .meeting-turn {
+    scroll-margin-top: 1rem;
+  }
+}
