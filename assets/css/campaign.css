@@ -717,3 +717,85 @@
   background-color: rgba(232, 182, 80, 0.07);
   line-height: 1.55;
 }
+
+/* -------------------------------------------------------------------------
+   The Chair's quote in the press release
+   ------------------------------------------------------------------------- */
+
+/* Set as a pull quote: a large green opening mark, the words a size up from
+   the body, and the speaker's name and role beneath. main.css gives every
+   blockquote a white rule and italics; both are taken off here so the quote
+   reads as the release's centrepiece rather than as a citation. */
+.campaign-quote {
+  position: relative;
+  margin: 2rem 0 2.25rem 0;
+  padding: 1.5rem 1.5rem 1.25rem 1.5rem;
+  border-left: solid 3px #288548;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.campaign-quote::before {
+  content: "\201C";
+  position: absolute;
+  top: 0.35rem;
+  left: 1.1rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: #35b061;
+}
+
+.campaign-quote blockquote {
+  border: 0;
+  font-style: normal;
+  margin: 0;
+  padding: 1.75rem 0 0 0;
+}
+
+.campaign-quote blockquote p {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+
+.campaign-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: solid 1px rgba(255, 255, 255, 0.15);
+}
+
+.campaign-quote .campaign-quote-photo {
+  flex: none;
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px #288548;
+}
+
+.campaign-quote .campaign-quote-name {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.05rem;
+}
+
+.campaign-quote .campaign-quote-role {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+@media screen and (max-width: 480px) {
+  .campaign-quote {
+    padding: 1.25rem 1rem 1rem 1.1rem;
+  }
+
+  .campaign-quote blockquote p {
+    font-size: 1.05rem;
+  }
+}
