@@ -1484,6 +1484,8 @@ body.is-preload #header .content .inner {
 
   #header nav ul li a {
     min-width: 0;
+    height: 44px;
+    line-height: 44px;
     padding: 0 0.9rem;
   }
 }
