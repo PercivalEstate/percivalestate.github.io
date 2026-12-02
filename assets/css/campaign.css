@@ -919,6 +919,10 @@
 }
 
 .meeting-who {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.4rem;
   margin: 0 0 0.15rem 0;
   font-size: 0.8rem;
   font-weight: 600;
@@ -975,8 +979,8 @@
    stuck in view, and the transcript on the right at the usual measure. The
    player never overlaps the text, so a line reached by Find or by a #t= link
    is never hidden. The player is third in the source, so on a phone it comes
-   after the introduction; here it is placed in column 1 across all five
-   rows, and the other five items fill column 2 in order. */
+   after the introduction; here it is placed in column 1 across all six
+   rows, and the other six items fill column 2 in order. */
 @media screen and (min-width: 1200px) {
   .meeting-page .campaign-panel {
     width: 74rem;
@@ -994,7 +998,7 @@
 
   .meeting-columns > .meeting-player {
     grid-column: 1;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 6;
     align-self: start;
     top: 1.5rem;
     padding-top: 0;
@@ -1008,4 +1012,152 @@
   .meeting-turn {
     scroll-margin-top: 1rem;
   }
+}
+
+/* How the committee voted. Each member's photo has a ring in their
+   party's colour; the party is also written beside it, so the colour is
+   never the only way to tell. Labour red and Green Party green are the
+   parties' own. */
+.meeting-votes {
+  margin: 2.5rem 0 1rem 0;
+  padding-top: 1.5rem;
+  border-top: solid 1px rgba(255, 255, 255, 0.15);
+}
+
+.meeting-votes h3 {
+  margin: 2rem 0 0.5rem 0;
+}
+
+.vote-result {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0.05rem;
+  text-transform: none;
+}
+
+.vote-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+  font-size: 0.85rem;
+}
+
+.vote-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.vote-key-ring {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+
+.vote-group {
+  margin: 1rem 0 0.5rem 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05rem;
+}
+
+.voters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.5rem 0;
+}
+
+.voter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+}
+
+.voter-photo {
+  flex: none;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.voter-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.voter-text {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.voter-name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.voter-meta {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.vote-note {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.vote-key-ring.is-labour,
+.voter-photo.is-labour {
+  box-shadow: 0 0 0 3px #e4003b;
+}
+
+.vote-key-ring.is-green,
+.voter-photo.is-green {
+  box-shadow: 0 0 0 3px #02a95b;
+}
+
+.vote-key-ring.is-labour {
+  background-color: #e4003b;
+}
+
+.vote-key-ring.is-green {
+  background-color: #02a95b;
+}
+
+/* The small photo beside a named councillor in the transcript. The ring is
+   2px here rather than the vote section's 3px, at half the size. */
+.speaker-photo {
+  flex: none;
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 0.15rem;
+}
+
+.meeting-who .speaker-photo.is-labour {
+  box-shadow: 0 0 0 2px #e4003b;
+}
+
+.meeting-who .speaker-photo.is-green {
+  box-shadow: 0 0 0 2px #02a95b;
 }
