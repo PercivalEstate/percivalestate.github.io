@@ -450,6 +450,23 @@
   opacity: 0.9;
 }
 
+/* The date of the press release, under its heading. Set like the outlet and
+   date on the coverage cards further down the same page, and centred like the
+   heading, with the same left pad for its letter-spacing. The negative top
+   margin takes back most of the heading's 1.5rem, so the date reads as part
+   of the heading rather than as the first line of the release. */
+.campaign-dateline {
+  margin: -1rem 0 1.5rem 0;
+  padding-left: 0.12rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
 /* -------------------------------------------------------------------------
    Coverage, on the press release page
    ------------------------------------------------------------------------- */
