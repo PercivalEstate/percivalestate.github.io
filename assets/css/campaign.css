@@ -815,6 +815,33 @@
   opacity: 0.75;
 }
 
+/* Quotes from the objections: the same card, a step down from the
+   spokespeople's quotes above them, so four in a row do not outweigh the
+   release itself. */
+.campaign-quote.campaign-quote-compact {
+  margin: 1.25rem 0;
+  padding-top: 1.1rem;
+}
+
+.campaign-quote.campaign-quote-compact::before {
+  font-size: 3.25rem;
+  top: 0.25rem;
+}
+
+.campaign-quote.campaign-quote-compact blockquote {
+  padding-top: 1.25rem;
+}
+
+.campaign-quote.campaign-quote-compact blockquote p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.campaign-quote.campaign-quote-compact figcaption {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+}
+
 @media screen and (max-width: 480px) {
   .campaign-quote {
     padding: 1.25rem 1rem 1rem 1.1rem;
@@ -822,6 +849,10 @@
 
   .campaign-quote blockquote p {
     font-size: 1.05rem;
+  }
+
+  .campaign-quote.campaign-quote-compact blockquote p {
+    font-size: 0.95rem;
   }
 }
 
