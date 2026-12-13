@@ -1,6 +1,6 @@
 # percivalestate.github.io
 
-Percival Estate Community
+The Percival Estate Community website, live at https://percivalestate.com/.
 
 # Start Here:
 
