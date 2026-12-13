@@ -756,6 +756,28 @@
   opacity: 0.75;
 }
 
+/* The 2005 drawing of the old hall, inside its timeline entry. Not
+   .campaign-figure, which crops to 200px tall on phones: a drawing has to be
+   seen whole. It sits in a closed <details>, so with loading="lazy" it is
+   fetched only when someone opens that entry. */
+.hall-history-figure {
+  margin: 0 0 0.75rem 0;
+}
+
+.hall-history-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.hall-history-figure figcaption {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 0.5rem;
+}
+
 /* What happened: each point as a card, what was said at the meeting above
    what we found, the second set off by the estate green. */
 .campaign-claims {
