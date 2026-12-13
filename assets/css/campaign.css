@@ -297,7 +297,8 @@
 
 /* The same chevron main.css draws on a <select>, from the same data URI, so
    that "this opens" looks the same wherever it appears on the site. */
-.campaign-disclosure summary::after {
+.campaign-disclosure summary::after,
+.hall-history summary::after {
   content: '';
   flex: 0 0 auto;
   width: 1.25rem;
@@ -308,12 +309,14 @@
   background-position: center;
 }
 
-.campaign-disclosure[open] summary::after {
+.campaign-disclosure[open] summary::after,
+.hall-history details[open] summary::after {
   transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .campaign-disclosure summary::after {
+  .campaign-disclosure summary::after,
+  .hall-history summary::after {
     transition: transform 0.2s ease-in-out;
   }
 }
@@ -658,6 +661,99 @@
   line-height: 1.6;
   text-transform: uppercase;
   vertical-align: 0.1rem;
+}
+
+/* The hall's history (tompion-community-hall/): the Key dates rail above,
+   with each entry a disclosure, so a phone shows a short list of dates and
+   headlines and opens the ones it wants. Plain <details>, so no script. Every
+   entry is in the past, so every marker is filled; a hollow one (is-unknown)
+   is a date we cannot yet pin down. */
+.hall-history {
+  list-style: none;
+  margin: 0 0 2.5rem 0;
+  padding: 0;
+}
+
+.hall-history > li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0.25rem 2rem;
+  line-height: 1.55;
+}
+
+.hall-history > li::before {
+  content: "";
+  position: absolute;
+  left: 0.42rem;
+  top: 0.55rem;
+  bottom: -0.55rem;
+  width: 2px;
+  background-color: #288548;
+}
+
+.hall-history > li:last-child::before {
+  display: none;
+}
+
+.hall-history > li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  border: solid 2px #288548;
+  background-color: #288548;
+  box-sizing: border-box;
+}
+
+.hall-history > li.is-unknown::after {
+  background-color: #22272b;
+}
+
+/* A summary is a real control, so it needs a real touch target; display:
+   flex takes the browser's own triangle away, as on .campaign-disclosure. */
+.hall-history summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+.hall-history summary::-webkit-details-marker {
+  display: none;
+}
+
+.hall-history summary::after {
+  margin-top: 0.15rem;
+}
+
+.hall-history summary:hover {
+  color: #ffffff;
+}
+
+.hall-history .timeline-date {
+  display: block;
+  font-weight: 600;
+}
+
+.hall-history details p {
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem 0;
+}
+
+.hall-history details[open] {
+  padding-bottom: 0.5rem;
+}
+
+.hall-history .hall-history-source {
+  font-size: 0.8rem;
+  opacity: 0.75;
 }
 
 /* What happened: each point as a card, what was said at the meeting above
