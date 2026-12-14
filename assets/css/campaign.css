@@ -778,6 +778,33 @@
   margin-top: 0.5rem;
 }
 
+/* Several photos in one entry: two across, so four fit a phone without a long
+   scroll. The grid crops them to one shape, so each links to the whole photo. */
+.hall-history-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 0.5rem;
+}
+
+.hall-history-gallery figure {
+  margin: 0;
+}
+
+.hall-history-gallery a {
+  display: block;
+  border-bottom: 0;
+}
+
+.hall-history-gallery img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.hall-history-gallery figcaption {
+  line-height: 1.4;
+  margin-top: 0.25rem;
+}
+
 /* What happened: each point as a card, what was said at the meeting above
    what we found, the second set off by the estate green. */
 .campaign-claims {
