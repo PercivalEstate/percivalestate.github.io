@@ -2,7 +2,7 @@
 
 The Percival Estate Community website, live at https://percivalestate.com/.
 
-# Start Here:
+## Previewing it
 
 Serve the repository root with any static server, for example:
 
@@ -14,14 +14,14 @@ and open http://127.0.0.1:8765/. Opening the files straight from disk is not
 enough: some paths are root-relative, such as the icons and everything under
 `/save-our-community-hall/`.
 
-# Build
+## Build
 
 There is no build step. The files in this repository are what GitHub Pages
 serves, so `assets/css/main.css` is edited directly rather than compiled from
 anything. `_config.yml` only tells GitHub Pages' Jekyll run which notes files
 to leave off the site.
 
-# Dependencies
+## Dependencies
 
 - No JavaScript libraries. `assets/js/` is all first-party.
 - Source Sans Pro, self-hosted in `assets/webfonts/` (SIL OFL 1.1)
@@ -30,15 +30,17 @@ to leave off the site.
 - Airtable embeds, loaded only when a panel is opened
 - Google Analytics, which sets no cookie until the consent banner is accepted
 
-# Tools
+## Tools
 
-- To generate favicons: https://realfavicongenerator.net/
+- The favicons were made with https://realfavicongenerator.net/.
 
-# Open work
+## Open work
 
 The backlog is kept outside the repository. See [CLAUDE.md](CLAUDE.md) for
 how the repository is put together and how to verify a change.
 
-# Known Issues
+## Known issues
 
-- [Cannot push commit to GitHub](https://stackoverflow.com/questions/62753648/rpc-failed-http-400-curl-22-the-requested-url-returned-error-400-bad-request)
+- Pushing a commit with large files can fail with `RPC failed; HTTP 400 curl 22`.
+  Raising Git's HTTP buffer fixes it: `git config http.postBuffer 524288000`
+  ([Stack Overflow](https://stackoverflow.com/questions/62753648/rpc-failed-http-400-curl-22-the-requested-url-returned-error-400-bad-request)).
