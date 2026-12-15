@@ -1,10 +1,10 @@
-/* Google Street View, on request only.
+/* Google Street View in the hall's history.
 
    Each a.street-view is an ordinary link that opens the view on Google Maps,
-   so it works without this script. With it, a click puts Google's own
-   embedded view in the link's place instead. Nothing is asked of Google until
-   then, for the same reason as in consent.js: a visitor who has not chosen it
-   should not have their visit sent there.
+   so it works without this script. With it, opening a timeline entry puts
+   Google's own embedded view in the place of each link inside. Nothing is
+   asked of Google until an entry that has one is opened; the line above the
+   timeline and the privacy policy both say so.
 
    The images are embedded rather than saved as files because Google's
    guidelines allow the first and not the second. */
@@ -23,23 +23,30 @@
     );
   }
 
-  document.querySelectorAll('a.street-view').forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      /* Leave a deliberate "open in a new tab" alone. */
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) {
-        return;
-      }
-      event.preventDefault();
-
+  function showViews(entry) {
+    entry.querySelectorAll('a.street-view').forEach(function (link) {
       var frame = document.createElement('iframe');
       frame.className = 'street-view-frame';
-      frame.src = embedUrl(link);
       frame.title = link.dataset.title;
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.tabIndex = 0;
+      frame.loading = 'lazy';
+      frame.src = embedUrl(link);
       link.replaceWith(frame);
-      frame.focus();
     });
+  }
+
+  document.querySelectorAll('.hall-history details').forEach(function (entry) {
+    if (!entry.querySelector('a.street-view')) {
+      return;
+    }
+    entry.addEventListener('toggle', function () {
+      if (entry.open) {
+        showViews(entry);
+      }
+    });
+    if (entry.open) {
+      showViews(entry);
+    }
   });
 })();
