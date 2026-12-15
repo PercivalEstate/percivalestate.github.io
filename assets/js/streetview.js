@@ -3,8 +3,8 @@
    Each a.street-view is an ordinary link that opens the view on Google Maps,
    so it works without this script. With it, opening a timeline entry puts
    Google's own embedded view in the place of each link inside. Nothing is
-   asked of Google until an entry that has one is opened; the line above the
-   timeline and the privacy policy both say so.
+   asked of Google until an entry that has one is opened, and the privacy
+   policy says so.
 
    The images are embedded rather than saved as files because Google's
    guidelines allow the first and not the second. */
