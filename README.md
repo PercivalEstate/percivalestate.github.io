@@ -33,6 +33,8 @@ to leave off the site.
 ## Tools
 
 - The favicons were made with https://realfavicongenerator.net/.
+- `google93c5e2cbbca9d79c.html` proves to Google Search Console who owns the
+  site. Deleting it ends that access.
 
 ## Open work
 
