@@ -835,11 +835,43 @@
   opacity: 0.75;
 }
 
+/* The embedded view, in a holder of the same shape that says it is loading
+   until Google's frame paints over the words (streetview.js). */
+.street-view-holder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.street-view-loading {
+  font-size: 0.9rem;
+  opacity: 0.75;
+  animation: street-view-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes street-view-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .street-view-loading {
+    animation: none;
+  }
+}
+
 .street-view-frame {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   border: 0;
   border-radius: 4px;
 }

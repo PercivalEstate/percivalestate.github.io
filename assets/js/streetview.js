@@ -32,7 +32,22 @@
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.loading = 'lazy';
       frame.src = embedUrl(link);
-      link.replaceWith(frame);
+
+      /* Google's view takes a moment to arrive, and until it does the frame
+         is an empty box. The holder has the same shape and says the view is
+         loading; the frame sits on top and covers the words once it paints. */
+      var holder = document.createElement('div');
+      holder.className = 'street-view-holder';
+      var note = document.createElement('span');
+      note.className = 'street-view-loading';
+      note.setAttribute('aria-hidden', 'true');
+      note.textContent = 'Loading Street View\u2026';
+      holder.appendChild(note);
+      holder.appendChild(frame);
+      frame.addEventListener('load', function () {
+        note.remove();
+      });
+      link.replaceWith(holder);
     });
   }
 
