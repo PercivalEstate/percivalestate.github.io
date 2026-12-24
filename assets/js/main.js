@@ -469,7 +469,29 @@
   });
 
   // Events.
-  body.addEventListener('click', function () {
+  // A drag that starts inside the panel and ends outside it -- selecting an
+  // email address to copy, say -- fires its click on the nearest element the
+  // two ends share, #wrapper in Chrome, so the stopPropagation above never
+  // sees it and the panel would close under the selection. Remember where
+  // each press landed and leave the panel open for a click that began inside
+  // it. Clicking or tapping the backdrop presses and releases on the same
+  // element, so that still closes the panel: a tap fires mousedown too, just
+  // before its click.
+  var pressed = null;
+
+  body.addEventListener('mousedown', function (event) {
+    pressed = event.target;
+  });
+
+  body.addEventListener('click', function (event) {
+    var article = activeArticle();
+
+    // Began inside the panel? Leave it open. A click from the keyboard has no
+    // press of its own; requiring its target to contain the press keeps it
+    // from being matched to an earlier one.
+    if (article && article.contains(pressed) && event.target.contains(pressed))
+      return;
+
     // Article visible? Hide.
     if (body.classList.contains('is-article-visible')) hideArticle(true);
   });
