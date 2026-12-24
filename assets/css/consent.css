@@ -73,7 +73,9 @@
   padding: 0.7rem 1.5rem 0.7rem 1.6rem;
   color: #ffffff !important;
   font-family: inherit;
-  font-size: 0.75rem;
+  /* --text-floor is main.css's; 404.html does not load it, and its root is
+     16px, so nothing here comes out under 12px there anyway. */
+  font-size: max(var(--text-floor, 0px), 0.75rem);
   font-weight: 600;
   letter-spacing: 0.1rem;
   text-transform: uppercase;
@@ -137,7 +139,7 @@ body.has-cookie-banner.error-page {
 @media screen and (max-width: 480px) {
   #cookie-banner {
     padding: 0.85rem 0.75rem;
-    font-size: 0.8rem;
+    font-size: max(var(--text-floor, 0px), 0.8rem);
     line-height: 1.45;
     gap: 0.7rem 1rem;
   }

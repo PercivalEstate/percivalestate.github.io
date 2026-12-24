@@ -213,6 +213,25 @@ html {
   }
 }
 
+/* The smallest text on a phone. The root drops to 11pt at 736px, and to 10pt
+   at 360px and under, which took the site's 0.6rem to 0.85rem labels down to
+   between 8 and 11.7px. Every declaration that measured under 12px on a
+   phone is written max(var(--text-floor, 0px), size): held at 12px wherever
+   the floor is set, and left as it was on a desktop, where it is 0. The 0px
+   fallback keeps a page that loads campaign.css or consent.css without this
+   file, such as 404.html, at its own sizes. A new size under 0.9rem needs
+   the same treatment, as do h4 to h6, sub and sup, which no page uses yet. Touch screens count at any width, so a phone turned on
+   its side, or a tablet, keeps the floor too. */
+html {
+  --text-floor: 0px;
+}
+
+@media screen and (max-width: 736px), (pointer: coarse) {
+  html {
+    --text-floor: 12px;
+  }
+}
+
 body,
 input,
 select,
@@ -441,7 +460,7 @@ form > .fields > .field.quarter {
 label {
   color: #ffffff;
   display: block;
-  font-size: 0.8rem;
+  font-size: max(var(--text-floor, 0px), 0.8rem);
   font-weight: 300;
   letter-spacing: 0.2rem;
   line-height: 1.5;
@@ -559,7 +578,7 @@ input[type='radio'] + label {
   color: #ffffff;
   cursor: pointer;
   display: inline-block;
-  font-size: 0.8rem;
+  font-size: max(var(--text-floor, 0px), 0.8rem);
   font-weight: 300;
   margin: 0 0 0.5rem 0;
   padding-left: 2.65rem;
@@ -997,7 +1016,7 @@ button,
   color: #ffffff !important;
   cursor: pointer;
   display: inline-block;
-  font-size: 0.8rem;
+  font-size: max(var(--text-floor, 0px), 0.8rem);
   font-weight: 300;
   height: 2.75rem;
   letter-spacing: 0.2rem;
@@ -1063,7 +1082,7 @@ input[type='reset'].small,
 input[type='button'].small,
 button.small,
 .button.small {
-  font-size: 0.6rem;
+  font-size: max(var(--text-floor, 0px), 0.6rem);
   height: 2.0625rem;
   line-height: 2.0625rem;
 }
@@ -1235,7 +1254,7 @@ button {
 #header .content .inner p.estate-blocks {
   margin: auto;
   max-width: 650px;
-  font-size: 0.7rem;
+  font-size: max(var(--text-floor, 0px), 0.7rem);
 }
 
 #header .content .inner p.hero-join {
@@ -1293,7 +1312,7 @@ button {
   padding: 0 1.25rem 0 1.45rem;
   text-transform: uppercase;
   letter-spacing: 0.2rem;
-  font-size: 0.8rem;
+  font-size: max(var(--text-floor, 0px), 0.8rem);
   border-bottom: 0;
 }
 
@@ -1631,7 +1650,7 @@ body.is-preload #header .content .inner {
 
 #footer .copyright {
   letter-spacing: 0.2rem;
-  font-size: 0.6rem;
+  font-size: max(var(--text-floor, 0px), 0.6rem);
   opacity: 0.75;
   margin-bottom: 0;
   text-transform: uppercase;
@@ -1648,7 +1667,7 @@ body.is-preload #header .content .inner {
   padding: 30px 0 0 0;
   text-transform: none;
   letter-spacing: normal;
-  font-size: 0.8rem;
+  font-size: max(var(--text-floor, 0px), 0.8rem);
 }
 
 body.is-article-visible #footer {
