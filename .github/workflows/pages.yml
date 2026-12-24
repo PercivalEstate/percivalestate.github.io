@@ -101,6 +101,7 @@ jobs:
       # fail, the fetch below is skipped and the site deploys with its embeds.
       - id: tests
         name: Test the table script
+        timeout-minutes: 2
         continue-on-error: true
         run: python3 -B -m unittest discover -s .github/scripts -v
 
@@ -146,6 +147,7 @@ jobs:
       - run: sudo chown -R "$(id -u):$(id -g)" _site
 
       - name: Test the table script
+        timeout-minutes: 2
         run: python3 -B -m unittest discover -s .github/scripts -v
 
       - name: Run the table script without a token

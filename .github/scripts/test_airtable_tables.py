@@ -392,6 +392,11 @@ class Airtable(http.server.BaseHTTPRequestHandler):
         elif mode == "slow headers":
             self.trickle(b"HTTP/1.1 200 OK\r\nContent-Type: application/json"
                          b"\r\nX-Padding: " + b"x" * 200 + b"\r\n\r\n{}")
+        elif mode == "slow error":
+            self.send_response(401)
+            self.send_header("Content-Length", "40")
+            self.end_headers()
+            self.trickle(b" " * 40)
         elif mode == "slow body":
             self.send_response(200)
             self.send_header("Content-Length", "500")
@@ -464,6 +469,13 @@ class TestHTTP(Base):
         self.assertEqual(page, PAGE)
         self.assertIn("about: answer too slow", log)
         self.assertLess(took, 4, "TIMEOUT 1.5 s, DEADLINE 2.5 s")
+
+    def test_an_error_body_sent_a_byte_at_a_time_is_cut_off(self):
+        at.DEADLINE = 2.5
+        page, log, took = self.run_mode("slow error")
+        self.assertEqual(page, PAGE)
+        self.assertIn("about: HTTP 401", log)
+        self.assertLess(took, 4)
 
     def test_a_body_sent_a_byte_at_a_time_is_cut_off(self):
         at.DEADLINE = 2.5

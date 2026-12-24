@@ -151,9 +151,16 @@ def get_json(url, token):
                     urllib.request.urlopen(request, timeout=wait) as response:
                 body = read_within(response, until)
         except urllib.error.HTTPError as error:
-            # An error is also the open answer; close it once read.
+            # An error is also the open answer; close it once read. Its body
+            # is read under the same limit: one trickling in would otherwise
+            # hold the step as long as a slow success could.
+            code = ""
             with error:
-                code = error_code(error)
+                try:
+                    with time_limit(max(0.5, until - time.monotonic())):
+                        code = error_code(error)
+                except Failure:
+                    pass
             busy = error.code == 429 or error.code >= 500
             time_left = stop_at - time.monotonic()
             if attempt == 1 and busy and time_left > LOCKOUT + TIMEOUT:
