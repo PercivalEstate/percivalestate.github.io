@@ -215,7 +215,9 @@ def esc(text):
     return html.escape(str(text), quote=True)
 
 
-LONG_RUN = re.compile(r"\S{30,}")
+# Not \S: a no-break space is whitespace to Python but nowhere to wrap to a
+# browser, so a run joined by them counts as one long word.
+LONG_RUN = re.compile(r"[^ \t\n]{30,}")
 
 
 def soft(text):
@@ -250,7 +252,7 @@ def show_date(value):
     try:
         day = datetime.date.fromisoformat(str(value)[:10])
     except ValueError:
-        return esc(value)
+        return soft(value)
     return (f'<time datetime="{day.isoformat()}">'
             f'{day.day} {day:%B} {day.year}</time>')
 
@@ -453,7 +455,8 @@ def main(argv, get=get_json):
     if len(argv) != 2:
         sys.exit("usage: airtable_tables.py PATH/TO/index.html")
     path = argv[1]
-    config = json.load(open(CONFIG, encoding="utf-8"))
+    with open(CONFIG, encoding="utf-8") as f:
+        config = json.load(f)
     token = os.environ.get("AIRTABLE_TOKEN", "").strip()
     if not token:
         warn("AIRTABLE_TOKEN is not set, so every panel keeps its Airtable "
