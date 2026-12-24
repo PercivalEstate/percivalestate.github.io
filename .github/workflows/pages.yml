@@ -97,6 +97,13 @@ jobs:
       # are root's and the script below could not replace index.html.
       - run: sudo chown -R "$(id -u):$(id -g)" _site
 
+      # The script's tests: made-up data, no network, a few seconds. If they
+      # fail, the fetch below is skipped and the site deploys with its embeds.
+      - id: tests
+        name: Test the table script
+        continue-on-error: true
+        run: python3 -B -m unittest discover -s .github/scripts -v
+
       # Nothing in this step may stop the deploy. It is stopped at four
       # minutes whatever Airtable does, and if it fails for any reason --
       # stopped, crashed, a mistake in the config -- continue-on-error lets
@@ -104,7 +111,7 @@ jobs:
       # built, whole, because the script only ever replaces it in one step;
       # the panels keep their embeds and the run shows the failure.
       - name: Write the Airtable views into the page as tables
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.tests.outcome == 'success'
         timeout-minutes: 4
         continue-on-error: true
         run: python3 .github/scripts/airtable_tables.py _site/index.html
@@ -137,6 +144,9 @@ jobs:
           destination: ./_site
 
       - run: sudo chown -R "$(id -u):$(id -g)" _site
+
+      - name: Test the table script
+        run: python3 -B -m unittest discover -s .github/scripts -v
 
       - name: Run the table script without a token
         run: python3 .github/scripts/airtable_tables.py _site/index.html
