@@ -24,6 +24,10 @@
   var POLICY_LINK = window.pecPrivacyPolicyHref || '#privacy-policy';
   var GA_ID = 'G-N85MHLCZ5L';
 
+  /* The "change your cookie choice" link, while the banner is open because a
+     visitor used it. Answering hands focus back to it; see restoreFocus. */
+  var returnFocus = null;
+
   /* Private browsing and blocked site data make localStorage throw rather than
      return null, so every access is guarded. A visitor whose storage is
      unavailable is simply asked again next time. */
@@ -115,8 +119,15 @@
     banner.id = 'cookie-banner';
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-label', 'Cookie consent');
+    /* Out of the Tab order but focusable, for when a visitor reopens it, and
+       described by its text so that landing on it reads the question out
+       rather than just its name. Not modal: nothing else is made inert and
+       Tab carries on past it into the page. */
+    banner.setAttribute('tabindex', '-1');
+    banner.setAttribute('aria-describedby', 'cookie-banner-text');
 
     var text = document.createElement('p');
+    text.id = 'cookie-banner-text';
     text.innerHTML =
       'We would like to use Google Analytics to count visits to this site, ' +
       'which sets a cookie in your browser. It is entirely up to you, and ' +
@@ -153,6 +164,7 @@
     function close() {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
       releaseSpace();
+      restoreFocus();
     }
 
     accept.addEventListener('click', function () {
@@ -191,9 +203,31 @@
   }
 
   function showBanner() {
-    if (document.getElementById('cookie-banner')) return;
-    document.body.appendChild(buildBanner());
+    var banner = document.getElementById('cookie-banner');
+    if (banner) return banner;
+
+    banner = buildBanner();
+    document.body.appendChild(banner);
     reserveSpace();
+    return banner;
+  }
+
+  /* Removing the banner takes the focused button with it, and the browser
+     drops focus to <body>, which leaves a screen reader nowhere in
+     particular. When the visitor came from the privacy policy, put them back
+     on the link they used -- unless that panel has been closed meanwhile, or
+     focus has already moved somewhere else (Safari does not focus a button
+     on click, so a mouse answer can leave it wherever it was). */
+  function restoreFocus() {
+    var target = returnFocus;
+    var active = document.activeElement;
+    returnFocus = null;
+
+    if (!target || !target.isConnected) return;
+    if (!target.getClientRects().length) return;
+    if (active && active !== document.body) return;
+
+    target.focus();
   }
 
   /* Rotating the phone or growing the text reflows the banner to a different
@@ -220,12 +254,20 @@
     }
 
     /* Lets the Cookies section of the privacy policy reopen the banner, so a
-       choice can be changed at any time. */
+       choice can be changed at any time.
+
+       The banner is added at the end of <body>, after the panel the link is
+       in, so focus is moved onto it: otherwise a screen reader says nothing
+       has happened. Only here, where the visitor asked for it -- the banner
+       that appears by itself on a first visit leaves focus alone. It is the
+       banner that takes focus rather than Accept, so that nothing is
+       preselected and a stray Enter cannot answer for the visitor. */
     var reopen = document.getElementById('cookie-settings');
     if (reopen) {
       reopen.addEventListener('click', function (event) {
         event.preventDefault();
-        showBanner();
+        returnFocus = reopen;
+        showBanner().focus();
       });
     }
   }
