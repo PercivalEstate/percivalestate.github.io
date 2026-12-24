@@ -1962,6 +1962,20 @@ body.is-preload .spinner {
     line-height: calc(44px - 2px);
   }
 
+  /* button.small outranks the plain button above, so small buttons kept
+     their 2.0625rem: 30px tall on a phone and 27.5px at 360px and under, as
+     the meeting page's playback speeds measured. A label as short as theirs
+     is narrower than it is tall (25px for 1x at 320px), hence the width. */
+  input[type='submit'].small,
+  input[type='reset'].small,
+  input[type='button'].small,
+  button.small,
+  .button.small {
+    height: 44px;
+    line-height: 44px;
+    min-width: 44px;
+  }
+
   input[type='text'],
   input[type='password'],
   input[type='email'],
