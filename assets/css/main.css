@@ -1884,8 +1884,32 @@ body.is-preload .spinner {
 /* Shown by main.js in place of the spinner when an embed never arrives, and
    by a <noscript> beside each embed when there is no scripting to load it. */
 .embed-fallback {
-  margin: 0 0 2rem 0;
+  position: relative;
+  width: fit-content;
+  margin: 0 auto 2rem auto;
   text-align: center;
+}
+
+/* A line of the link is 18 to 21px tall: under the 24px WCAG 2.5.8 asks
+   of a target, and well under the 44px a fingertip needs. Padding would
+   carry its dotted underline, a bottom border, away from the text, so a
+   layer over the paragraph takes the tap instead, reaching down into the
+   paragraph's own bottom margin when one line is too short. Not up: on
+   About the map sits right on top of it. The paragraph shrinks to its
+   text, so the layer is no wider than the link. */
+.embed-fallback a::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(100%, 24px);
+}
+
+@media (pointer: coarse) {
+  .embed-fallback a::after {
+    height: max(100%, 44px);
+  }
 }
 
 .separator {
