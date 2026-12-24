@@ -35,7 +35,13 @@
     }
   }
 
+  /* The answer given on this page, if any. With storage blocked, readChoice()
+     cannot see it, and Escape needs to know that a reopened banner has
+     already been answered. */
+  var answeredHere = null;
+
   function saveChoice(choice) {
+    answeredHere = choice;
     try {
       window.localStorage.setItem(STORAGE_KEY, choice);
     } catch (e) {
@@ -165,7 +171,7 @@
     function closeOnEscape(event) {
       if (event.key !== 'Escape' && event.key !== 'Esc') return;
 
-      var choice = readChoice();
+      var choice = readChoice() || answeredHere;
       var answered = choice === 'granted' || choice === 'denied';
 
       if (!answered && !banner.contains(event.target)) return;
