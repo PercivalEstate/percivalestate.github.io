@@ -58,6 +58,27 @@
     // visit, and if they were among the first three requested the backdrop
     // never moved at all.
     var failed = 0;
+    // Open requests that are no longer counted as in hand (never more than
+    // one), and every open request, oldest first. A request that never ends
+    // -- no image and no error -- would otherwise count as in hand for the
+    // whole visit, and when the requests after the first backdrop did that,
+    // the rotation had nothing to move on to, and moving on is the only thing
+    // that asks for more: the backdrop stayed on the first photograph. See
+    // askPastStall().
+    var stalled = 0;
+    var waiting = [];
+    // When the fetching last showed any sign of life: a request going out, an
+    // image arriving or a request failing.
+    var lastActivity = 0;
+    // How long it has to be quiet, with the rotation stuck, before one more
+    // image is asked for. Images 2 and 3 are about 60 KB each and come down
+    // together, so the first of them is complete once about 120 KB has
+    // arrived, which twelve seconds allows for at 80 kbit/s. The check runs
+    // on the rotation's five-second tick, so the wait is 12 to 17 seconds.
+    // On a slower connection an image that is only slow can be taken for a
+    // lost one; askPastStall() keeps what that costs to a single image, and
+    // to none where the browser reports the connection as that slow.
+    var quietLimit = 12000;
 
     // The loading screen covers the whole page, so it has to come down whatever
     // happens to the images -- a single 404 or a stalled request must not leave
@@ -112,6 +133,9 @@
     function preload(src, onSettled) {
       var img = new Image();
       var $bg = document.createElement('div');
+      var request = { stalled: false };
+      waiting.push(request);
+      lastActivity = Date.now();
 
       function settle() {
         // Images that arrive after the slideshow started just join the rotation.
@@ -119,7 +143,18 @@
         if (onSettled) onSettled();
       }
 
+      // However a request ends, it is no longer open. One that had been
+      // counted as stalled leaves that count too: a late image is in hand
+      // again, and a late error frees no second place, because its
+      // replacement was asked for when it stalled.
+      function ended() {
+        waiting.splice(waiting.indexOf(request), 1);
+        if (request.stalled) stalled--;
+        lastActivity = Date.now();
+      }
+
       img.onload = function () {
+        ended();
         $bg.style.backgroundImage = 'url("' + src + '")';
         $bg.style.backgroundPosition = settings.images[src];
         $wrapper.appendChild($bg);
@@ -128,6 +163,7 @@
         settle();
       };
       img.onerror = function () {
+        ended();
         failed++;
         // Replace it now rather than at the next tick: if it was the only
         // other backdrop in hand, the tick has nothing to move on to, and
@@ -153,10 +189,60 @@
     // $bgs grows more slowly and the rotation cycles what it has, which is what
     // it already did whenever a request stalled.
     function requestAhead() {
-      while (requested < sources.length && requested - failed <= shown + lead) {
+      while (
+        requested < sources.length &&
+        requested - failed - stalled <= shown + lead
+      ) {
         // Counted before the request goes out, so that an error handler
         // calling back in here never asks for the same image twice.
         preload(sources[requested++]);
+      }
+    }
+
+    // Called on each tick at which the rotation has nothing to move on to.
+    // Once the fetching has been quiet for quietLimit, the oldest open request
+    // stops counting as in hand, which makes room for exactly one more image.
+    // The quiet request is left running rather than cancelled: on a slow
+    // connection it is far likelier to be slow than lost, and if it does
+    // arrive it joins the rotation like any other.
+    //
+    // Quiet means nothing has gone out, arrived or failed. Bytes still coming
+    // in do not count, because an image reports nothing until it is complete,
+    // so a slow image looks the same as a lost one, and this holds back so as
+    // not to pile downloads onto a slow connection. Only one request is
+    // counted as stalled at a time, so this never has more than one extra
+    // download in flight; while the stalled request stays open, nothing more
+    // is asked for even if the image asked for in its place never arrives
+    // (if the stalled one later fails, the slot is free again, and the next
+    // quiet spell can ask once more). And there is no extra download at
+    // all where the browser says the visitor has asked it to save data, or
+    // estimates the connection at under 100 kbit/s: at that speed images 2
+    // and 3 take ten seconds or more on their own, so a quiet request is far
+    // likelier slow than lost. Browsers that give no estimate are left to the
+    // twelve-second wait and the limit of one.
+    //
+    // Riding on the rotation's own tick adds no timer, and never runs under
+    // reduced motion, where there is no tick and the first image is the only
+    // one fetched. Ticks are skipped in a hidden tab, so this asks for nothing
+    // there, but time spent hidden counts as quiet: the first tick after the
+    // visitor comes back can ask for an image. And it only runs while fewer
+    // than two backdrops are in hand, so a request that hangs once the
+    // rotation is moving keeps its place, and the rotation runs one image
+    // ahead instead of two for as long as that request stays open.
+    function askPastStall() {
+      if (stalled > 0 || requested >= sources.length) return;
+      var connection = navigator.connection;
+      if (connection && (connection.saveData || connection.downlink < 0.1)) {
+        return;
+      }
+      if (Date.now() - lastActivity < quietLimit) return;
+      for (var i = 0; i < waiting.length; i++) {
+        if (!waiting[i].stalled) {
+          waiting[i].stalled = true;
+          stalled++;
+          requestAhead();
+          return;
+        }
       }
     }
 
@@ -194,7 +280,10 @@
 
         // Checked per tick rather than once, since $bgs can still grow if
         // images finish loading after the failsafe started the slideshow.
-        if ($bgs.length < 2) return;
+        if ($bgs.length < 2) {
+          askPastStall();
+          return;
+        }
 
         lastPos = pos;
         pos++;
