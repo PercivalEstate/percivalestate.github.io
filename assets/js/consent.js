@@ -150,7 +150,34 @@
       event.stopPropagation();
     });
 
+    /* Escape is the same story: main.js closes the open article when the key
+       reaches window, so with the banner reopened over the privacy policy it
+       shut the policy and left the banner up. This listens on document, which
+       the key reaches first.
+
+       Once there is an answer, the banner can only be open because the
+       visitor reopened it, so Escape closes it -- wherever focus is -- and
+       the answer stands. Before there is one, Escape does not close it: a
+       banner that goes away looks answered when nothing has been recorded.
+       The key is then held here only if focus is in the banner, so that
+       nothing behind it closes instead; from anywhere else it carries on to
+       main.js and closes the open article as it always has. */
+    function closeOnEscape(event) {
+      if (event.key !== 'Escape' && event.key !== 'Esc') return;
+
+      var choice = readChoice();
+      var answered = choice === 'granted' || choice === 'denied';
+
+      if (!answered && !banner.contains(event.target)) return;
+
+      event.stopPropagation();
+      if (answered) close();
+    }
+
+    document.addEventListener('keyup', closeOnEscape);
+
     function close() {
+      document.removeEventListener('keyup', closeOnEscape);
       if (banner.parentNode) banner.parentNode.removeChild(banner);
       releaseSpace();
     }
