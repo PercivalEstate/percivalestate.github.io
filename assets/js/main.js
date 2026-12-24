@@ -58,8 +58,14 @@
   });
 
   // Main.
+  // step counts calls to showArticle and hideArticle. Each finishes on timers,
+  // up to 350ms later, and a timer whose call has since been overtaken -- the
+  // panel closed or another opened in the meantime -- does nothing, rather
+  // than reopening what the newer call closed or showing a second panel over
+  // it.
   var delay = 325,
-    locked = false;
+    locked = false,
+    step = 0;
 
   // Methods.
   // Content images and Airtable embeds inside the panels carry data-src rather
@@ -212,6 +218,8 @@
 
     loadDeferred(article);
 
+    var mine = ++step;
+
     // Handle lock.
 
     // Already locked? Speed through "show" steps w/o delays.
@@ -222,9 +230,11 @@
       // Mark as visible.
       body.classList.add('is-article-visible');
 
-      // Deactivate all articles (just in case one's already active).
+      // Deactivate and hide every other article, in case one was part-way
+      // through being shown.
       articles.forEach(function (el) {
         el.classList.remove('active');
+        if (el !== article) hide(el);
       });
 
       // Hide header, footer.
@@ -269,6 +279,8 @@
 
       // Show article.
       window.setTimeout(function () {
+        if (mine !== step) return;
+
         // Hide current article.
         hide(current);
 
@@ -277,6 +289,8 @@
 
         // Activate article.
         window.setTimeout(function () {
+          if (mine !== step) return;
+
           article.classList.add('active');
 
           focusArticle(article);
@@ -284,9 +298,9 @@
           // Window stuff.
           window.scrollTo(0, 0);
 
-          // Unlock.
+          // Unlock, unless a newer call holds the lock now.
           window.setTimeout(function () {
-            locked = false;
+            if (mine === step) locked = false;
           }, delay);
         }, 25);
       }, delay);
@@ -299,6 +313,8 @@
 
       // Show article.
       window.setTimeout(function () {
+        if (mine !== step) return;
+
         // Hide header, footer.
         hide(header);
         hide(footer);
@@ -309,6 +325,8 @@
 
         // Activate article.
         window.setTimeout(function () {
+          if (mine !== step) return;
+
           article.classList.add('active');
 
           focusArticle(article);
@@ -316,9 +334,9 @@
           // Window stuff.
           window.scrollTo(0, 0);
 
-          // Unlock.
+          // Unlock, unless a newer call holds the lock now.
           window.setTimeout(function () {
-            locked = false;
+            if (mine === step) locked = false;
           }, delay);
         }, 25);
       }, delay);
@@ -335,6 +353,8 @@
     if (addState === true)
       history.pushState(null, null, location.pathname + location.search);
 
+    var mine = ++step;
+
     // Handle lock.
 
     // Already locked? Speed through "hide" steps w/o delays.
@@ -342,11 +362,14 @@
       // Mark as switching.
       body.classList.add('is-switching');
 
-      // Deactivate article.
-      if (article) article.classList.remove('active');
+      // Deactivate and hide every article: one being shown is not active
+      // yet, so activeArticle() would miss it.
+      articles.forEach(function (el) {
+        el.classList.remove('active');
+        hide(el);
+      });
 
-      // Hide article, main.
-      hide(article);
+      // Hide main.
       hide(main);
 
       // Show footer, header.
@@ -380,6 +403,8 @@
 
     // Hide article.
     window.setTimeout(function () {
+      if (mine !== step) return;
+
       // Hide article, main.
       hide(article);
       hide(main);
@@ -390,6 +415,8 @@
 
       // Unmark as visible.
       window.setTimeout(function () {
+        if (mine !== step) return;
+
         body.classList.remove('is-article-visible');
 
         // The header is back and unblurred, so the link that opened the panel
@@ -399,9 +426,9 @@
         // Window stuff.
         window.scrollTo(0, 0);
 
-        // Unlock.
+        // Unlock, unless a newer call holds the lock now.
         window.setTimeout(function () {
-          locked = false;
+          if (mine === step) locked = false;
         }, delay);
       }, 25);
     }, delay);
