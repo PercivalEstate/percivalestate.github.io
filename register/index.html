@@ -75,8 +75,9 @@
       // immediately bounce the visitor forward again.
       //
       // The query string is carried over so that a tagged short link, such as
-      // /register?src=poster from a printed QR code, still reaches the home
-      // page with its tag. The meta refresh above cannot do that, so it stays
+      // /register?utm_source=poster&utm_medium=qr from a printed QR code,
+      // still reaches the home page with its tag. Analytics reports sources
+      // from utm_ parameters, so tag links with those. The meta refresh above cannot do that, so it stays
       // only as the fallback for visitors without JavaScript; browsers do not
       // act on it until this page has finished loading, by which time this
       // line has already started the navigation.
