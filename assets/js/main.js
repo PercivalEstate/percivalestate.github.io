@@ -58,11 +58,11 @@
   });
 
   // Main.
-  // step counts calls to showArticle and hideArticle. Each finishes on timers,
-  // up to 350ms later, and a timer whose call has since been overtaken -- the
-  // panel closed or another opened in the meantime -- does nothing, rather
-  // than reopening what the newer call closed or showing a second panel over
-  // it.
+  // step counts calls to showArticle and hideArticle. Each finishes on a chain
+  // of timers, the last of them (the unlock) 675ms later, and a timer whose
+  // call has since been overtaken -- the panel closed or another opened in the
+  // meantime -- does nothing, rather than reopening what the newer call closed
+  // or showing a second panel over it.
   var delay = 325,
     locked = false,
     step = 0;
