@@ -149,8 +149,25 @@
           </div>
 
           <figure class="campaign-figure">
+            <!-- sizes gives the width campaign.css draws the photograph at, so
+                 the browser can pick a file: the panel's width less its
+                 padding up to 736px (to within 7px), then beside the opening
+                 lines. A 390px phone at 2x then takes the 798px file. 798x532
+                 rather than 800x533 because it is exactly 3:2, like the
+                 1200x800 original, so the photograph keeps the same height. -->
             <img
               src="/images/tompion-community-hall-frontage.webp"
+              srcset="
+                /images/tompion-community-hall-frontage-798.webp   798w,
+                /images/tompion-community-hall-frontage.webp      1200w
+              "
+              sizes="
+                (max-width: 360px) calc(100vw - 60px),
+                (max-width: 615px) calc(100vw - 66px),
+                (max-width: 736px) 543px,
+                (max-width: 1680px) 254px,
+                338px
+              "
               alt="The Percival Street frontage of Tompion Community Hall: an
                 iron gate beside four frosted ground-floor windows in a brick wall,
                 under the red-clad flats above."
