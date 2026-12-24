@@ -1142,6 +1142,54 @@
   box-shadow: none;
 }
 
+/* On a touch screen main.css makes these buttons 44px square. With the
+   spacing above, the three of them and "Follow the video" needed 261.5px on
+   a 320px phone, which has 260px, so the toggle dropped to a line of its own
+   and the stuck player grew by a further 35px. Closing up the spacing keeps
+   them on one line. */
+@media (pointer: coarse) {
+  .meeting-controls {
+    column-gap: 0.25rem;
+  }
+
+  /* main.css pulls the label 2rem back over its 1rem-wide hidden checkbox,
+     so the checkbox it draws sits 1rem outside .meeting-follow, where flex
+     layout does not see it. With gaps this tight that let it overlap the
+     1.5x button whenever the row was nearly full, as with larger text. Pulled
+     back by 1rem only, the label starts at its flex item's edge, so a full
+     row wraps instead. */
+  .meeting-controls input[type='checkbox'] {
+    margin-right: -1rem;
+  }
+
+  .meeting-speeds {
+    gap: 0.2rem;
+  }
+
+  .meeting-speeds button {
+    padding: 0 0.35rem;
+  }
+}
+
+/* Even closed up, a 320px screen is 2px short: the checkbox, which is drawn
+   left of the label's box, ran into the 1.5x button and took taps meant for
+   it. That width is also what larger phones give when set to show
+   everything bigger. There the label goes onto two lines, which at its line
+   height is 44px, as tall as the buttons, so the row is no taller. These
+   selectors match main.css's checkbox rules so as to outrank them: its
+   bottom margin on the label would otherwise add 6.7px to the row. */
+@media (pointer: coarse) and (max-width: 340px) {
+  .meeting-controls input[type='checkbox'] + label {
+    max-width: calc(2.25rem + 5.5em);
+    margin-bottom: 0;
+    text-wrap: balance;
+  }
+
+  .meeting-controls input[type='checkbox'] + label:before {
+    top: calc(50% - 0.825rem);
+  }
+}
+
 .meeting-about {
   margin-bottom: 1.5rem;
   font-size: 0.9rem;
