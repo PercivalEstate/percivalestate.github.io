@@ -29,6 +29,13 @@
   gap: 1rem 1.5rem;
 }
 
+/* consent.js focuses the banner itself when it is reopened from the privacy
+   policy. It is a container, not a control, so like the panels in main.css it
+   draws no ring; the link and buttons inside it keep their own. */
+#cookie-banner:focus {
+  outline: none;
+}
+
 #cookie-banner p {
   margin: 0;
   max-width: 46rem;
