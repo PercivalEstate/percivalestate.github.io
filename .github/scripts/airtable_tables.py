@@ -151,12 +151,15 @@ def get_json(url, token):
                     urllib.request.urlopen(request, timeout=wait) as response:
                 body = read_within(response, until)
         except urllib.error.HTTPError as error:
+            # An error is also the open answer; close it once read.
+            with error:
+                code = error_code(error)
             busy = error.code == 429 or error.code >= 500
             time_left = stop_at - time.monotonic()
             if attempt == 1 and busy and time_left > LOCKOUT + TIMEOUT:
                 time.sleep(LOCKOUT)
                 continue
-            raise Failure(f"HTTP {error.code} {error_code(error)}".strip())
+            raise Failure(f"HTTP {error.code} {code}".strip())
         except (urllib.error.URLError, OSError) as error:
             reason = getattr(error, "reason", error)
             raise Failure(f"no answer ({type(reason).__name__})")
