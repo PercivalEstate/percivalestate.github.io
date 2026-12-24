@@ -58,6 +58,11 @@ opened, and are opened by fragment. Images and Airtable embeds inside them carry
 
 ## Verifying changes
 
+Run `python3 .github/scripts/check_site.py` before committing. It catches a
+flattened CRLF file, a broken link or anchor, a document whose stated size no
+longer matches, and a notes file Jekyll would publish. It reads only what git
+tracks, so `git add` new files first.
+
 The useful loop is a local server plus headless Chrome over the DevTools
 protocol. Screenshots and DOM probes have caught things that reading the diff did
 not — including a focus fix that looked right and never fired, and a tap target

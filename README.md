@@ -21,6 +21,17 @@ serves, so `assets/css/main.css` is edited directly rather than compiled from
 anything. `_config.yml` only tells GitHub Pages' Jekyll run which notes files
 to leave off the site.
 
+## Checks
+
+```
+python3 .github/scripts/check_site.py
+```
+
+checks line endings, links and anchors inside the site, the size given for
+each file in `documents/`, and that notes files stay off the site. It needs
+only Python 3 and runs on every pull request and every push to `main`. The
+script's opening comment lists everything it checks.
+
 ## Dependencies
 
 - No JavaScript libraries. `assets/js/` is all first-party.
