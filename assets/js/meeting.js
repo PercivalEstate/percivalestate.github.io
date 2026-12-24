@@ -3,8 +3,9 @@
 //
 // The transcript is static HTML. Each caption line is a span with its start
 // time in data-t, and each speaker's turn has an id of the form "t=SECONDS",
-// so a shared link such as #t=678 scrolls to the right place even without
-// this script.
+// so a shared link to the start of a turn, such as #t=675, scrolls to the
+// right place even without this script. A link to a moment inside a turn,
+// such as #t=3264, needs the script, which opens the turn containing it.
 //
 // The video has preload="none", so the browser fetches nothing from the
 // Council's webcasting provider until the visitor plays it. Seeking before
@@ -153,16 +154,60 @@
     video.addEventListener('error', noVideo);
   }
 
-  // A link such as #t=678: show that turn, and start the video there when it
-  // is played.
-  var m = /^#t=(\d+(?:\.\d+)?)$/.exec(location.hash);
-  if (m) {
+  // A link such as #t=678: show the turn containing that moment, and start
+  // the video there when it is played.
+  function hashTime(hash) {
+    var m = /^#t=(\d+(?:\.\d+)?)$/.exec(hash);
+    if (!m) return null;
+    // A turn's id is its start in whole seconds, and the turn starts a
+    // fraction later (t=1676 starts at 1676.32), so look the id up first:
+    // searching the times for 1676 would find the turn before.
+    var own = document.getElementById('t=' + m[1]);
+    if (own && turns.indexOf(own) !== -1) {
+      return { t: parseFloat(own.getAttribute('data-s')), turn: own };
+    }
     var t = parseFloat(m[1]);
     var k = find(turnTimes, t + 0.05);
-    if (k >= 0) {
-      pending = t;
-      mark(t);
-      window.addEventListener('load', function () { reveal(turns[k], true); });
-    }
+    return k >= 0 ? { t: t, turn: turns[k] } : null;
   }
+
+  // Arriving with one: the turn is revealed once the page has laid out.
+  var arrival = hashTime(location.hash);
+  if (arrival) {
+    pending = arrival.t;
+    mark(arrival.t);
+    // A tap on a time before the page has loaded wins over the arrival.
+    window.addEventListener('load', function () { if (arrival) reveal(arrival.turn, true); });
+  }
+
+  // A #t= link elsewhere on the page, such as "watch from 54:24" under the
+  // votes, plays from there, as the times in the transcript do. Left to the
+  // browser it would only change the hash, and the turn it points into has
+  // no id of that time to scroll to.
+  document.addEventListener('click', function (e) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target.closest('a[href^="#t="]');
+    if (!link || transcript.contains(link)) return;
+    var at = hashTime(link.getAttribute('href'));
+    if (!at) return;
+    e.preventDefault();
+    arrival = null;
+    if (history.replaceState) history.replaceState(null, '', link.getAttribute('href'));
+    seek(at.t, true);
+    reveal(at.turn, true);
+    // Move focus with the view, so Tab carries on from the turn rather than
+    // from the link left behind under the votes.
+    var time = at.turn.querySelector('a.meeting-time');
+    if (time) time.focus({ preventScroll: true });
+  });
+
+  // Back, Forward or an edited address: show the turn and move the video
+  // there, without starting it if it is stopped.
+  window.addEventListener('hashchange', function () {
+    var at = hashTime(location.hash);
+    if (!at) return;
+    arrival = null;
+    seek(at.t, false);
+    reveal(at.turn, true);
+  });
 })();
