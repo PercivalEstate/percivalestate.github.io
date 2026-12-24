@@ -1,0 +1,134 @@
+# Builds the site the way GitHub Pages' own "Deploy from a branch" build does
+# (the same github-pages gem, in GitHub's own action), then writes six of the
+# home page's read-only Airtable views into the built index.html as plain
+# tables, and deploys the result.
+#
+# The tables are written into the build output only, never into the
+# repository: the Team and Council contacts views name people, a commit is
+# permanent and public, and an edit in Airtable is not. The daily run picks up
+# changes made in Airtable without anyone pushing.
+#
+# The Airtable token is a secret of the github-pages environment, not of the
+# repository, and that environment only accepts jobs running on main. So only
+# the deploy job below, on main, can read it: not a pull request, not another
+# branch, not a workflow_dispatch from one.
+#
+# Nothing is fetched or deployed unless Settings -> Pages -> Source is "GitHub
+# Actions". Under "Deploy from a branch" GitHub's own build publishes main,
+# and a deployment from here would race it. Switching the source back is
+# therefore the whole of undoing this.
+#
+# If the token is missing or Airtable cannot be reached, the script leaves
+# index.html as it is -- every panel keeps its embed -- and the site still
+# deploys.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  # Builds without the token and does not deploy, so a pull request shows
+  # whether the build still works without being able to publish anything.
+  pull_request:
+  schedule:
+    # Once a day, at an odd minute to stay clear of the top-of-the-hour rush.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time, and a newer run waits rather than cancelling one
+# that is part-way through publishing. Pull requests queue separately.
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      # To read which source Pages publishes from.
+      pages: read
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - id: check
+        name: Check that Pages publishes from this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$type" = workflow ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Pages source is '$type', not GitHub Actions, so nothing is fetched from Airtable or deployed."
+          fi
+
+  deploy:
+    needs: source
+    if: >-
+      needs.source.outputs.deploy == 'true' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Pinned to a commit, not a tag, so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+
+      # The Jekyll action runs in a container as root, so the files it writes
+      # are root's and the script below could not replace index.html.
+      - run: sudo chown -R "$(id -u):$(id -g)" _site
+
+      - name: Write the Airtable views into the page as tables
+        if: github.ref == 'refs/heads/main'
+        run: python3 .github/scripts/airtable_tables.py _site/index.html
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site/
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The same build for a pull request, with no token and no environment, and
+  # nothing uploaded or deployed.
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+
+      - run: sudo chown -R "$(id -u):$(id -g)" _site
+
+      - name: Run the table script without a token
+        run: python3 .github/scripts/airtable_tables.py _site/index.html
