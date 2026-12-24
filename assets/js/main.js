@@ -63,9 +63,14 @@
   // call has since been overtaken -- the panel closed or another opened in the
   // meantime -- does nothing, rather than reopening what the newer call closed
   // or showing a second panel over it.
+  //
+  // opening is the panel a showArticle call is still bringing in: set when the
+  // call starts its timers and cleared once the panel is shown, or by any
+  // newer call.
   var delay = 325,
     locked = false,
-    step = 0;
+    step = 0,
+    opening = null;
 
   // Methods.
   // Content images and Airtable embeds inside the panels carry data-src rather
@@ -162,18 +167,48 @@
   // at is the one being opened.
   //
   // Not set as the return target here, because a link tapped while a panel
-  // is still on screen -- the header stays up for the first 325ms of an open
-  // -- closes that panel first, and the close hands focus back and clears the
+  // is still on screen -- the header is back for the last 25ms of a close --
+  // closes that panel first, and the close hands focus back and clears the
   // target. Set here, the new link would be cleared with it, and closing the
   // panel it opened would leave focus on <body>.
   //
   // Registered ahead of the handler further down that closes an open panel, so
   // the two keep the order they had under jQuery, which ran delegated handlers
   // before direct ones on the same element whatever order they were bound in.
+  // The order matters again below, where a tap stops that handler.
   body.addEventListener('click', function (event) {
     var link = event.target.closest('a[href^="#"]');
 
-    if (link) followed = link;
+    if (!link) return;
+
+    followed = link;
+
+    // A panel's link tapped while another panel is still opening. Left to the
+    // handler below, the tap would close the first panel, adding a history
+    // entry for the home page, and the link would then add one of its own:
+    // Back from the second panel would close it, and the next Back would open
+    // the first, which was never seen. Instead, the link takes the place of
+    // the first panel's entry, and the panel switches the way Back and
+    // Forward switch panels part-way through a transition. The link of the
+    // panel already opening lets it carry on. A click with a modifier is left
+    // to the browser, which opens it in a new tab.
+    var target = articleFor(link.hash.substr(1));
+
+    if (
+      !opening ||
+      !target ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (target !== opening) location.replace(link.href);
   });
 
   // tabindex -1 rather than markup: the articles are only ever focused from
@@ -232,6 +267,8 @@
 
     var mine = ++step;
 
+    opening = null;
+
     // Handle lock.
 
     // Already locked? Speed through "show" steps w/o delays.
@@ -282,6 +319,8 @@
     // Lock.
     locked = true;
 
+    opening = article;
+
     // Article already visible? Just swap articles.
     if (body.classList.contains('is-article-visible')) {
       // Deactivate current article.
@@ -302,6 +341,8 @@
         // Activate article.
         window.setTimeout(function () {
           if (mine !== step) return;
+
+          opening = null;
 
           article.classList.add('active');
 
@@ -339,6 +380,8 @@
         window.setTimeout(function () {
           if (mine !== step) return;
 
+          opening = null;
+
           article.classList.add('active');
 
           focusArticle(article);
@@ -361,11 +404,16 @@
     // Article not visible? Bail.
     if (!body.classList.contains('is-article-visible')) return;
 
-    // Add state?
-    if (addState === true)
+    // Add state? Not if the address has already lost its fragment -- a second
+    // close before the first has finished, or a tap on the header as it comes
+    // back -- since a second entry for the same address would make the first
+    // press of Back do nothing.
+    if (addState === true && location.hash)
       history.pushState(null, null, location.pathname + location.search);
 
     var mine = ++step;
+
+    opening = null;
 
     // Handle lock.
 
