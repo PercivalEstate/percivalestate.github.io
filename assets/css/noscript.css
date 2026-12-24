@@ -43,3 +43,13 @@ body.is-preload #header .content .inner {
 iframe[data-src] {
   display: none;
 }
+
+/* Content images */
+
+/* The maps in About and the 1952 photograph of Grimthorpe House get their src
+   from main.js too, so without scripting each would be a broken-image icon and
+   its alt text in an empty box the size of the picture. The <noscript> beside
+   each one in index.html holds a copy with a real src. */
+img[data-src] {
+  display: none;
+}
