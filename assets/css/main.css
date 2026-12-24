@@ -1862,7 +1862,8 @@ body.is-preload .spinner {
   font-size: 1rem;
 }
 
-/* Shown by main.js in place of the spinner when an embed never arrives. */
+/* Shown by main.js in place of the spinner when an embed never arrives, and
+   by a <noscript> beside each embed when there is no scripting to load it. */
 .embed-fallback {
   margin: 0 0 2rem 0;
   text-align: center;

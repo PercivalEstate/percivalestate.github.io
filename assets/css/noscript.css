@@ -32,3 +32,14 @@ body.is-preload #header .content .inner {
 #loadingPage {
   display: none;
 }
+
+/* Embeds */
+
+/* Only main.js turns an embed's data-src into a src, so without scripting the
+   spinner in front of it would say "Loading..." for good, and the frame itself
+   would stay empty but still be announced by screen readers. The <noscript>
+   beside each embed in index.html links to the same content instead. */
+.embed-loading,
+iframe[data-src] {
+  display: none;
+}
