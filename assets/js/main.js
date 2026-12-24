@@ -149,14 +149,23 @@
   //
   // Only the outermost open is remembered: About links to #register, and the
   // link that does it sits inside the panel that is about to be hidden, so it
-  // is no use as a return target.
-  var returnFocus = null;
+  // is no use as a return target. Clicks inside a panel never reach the
+  // listener below -- the articles stop them -- so that link is never caught.
+  var returnFocus = null,
+    followed = null;
 
   // Reading document.activeElement in showArticle is too late. Following a
   // fragment link resets focus, and because the article it points at is still
   // display:none there is nothing to hand focus to, so the reset lands on
   // <body> -- all of it before hashchange fires. Catch the link on the way
-  // through instead.
+  // through instead, and let showArticle take it up once the panel it points
+  // at is the one being opened.
+  //
+  // Not set as the return target here, because a link tapped while a panel
+  // is still on screen -- the header stays up for the first 325ms of an open
+  // -- closes that panel first, and the close hands focus back and clears the
+  // target. Set here, the new link would be cleared with it, and closing the
+  // panel it opened would leave focus on <body>.
   //
   // Registered ahead of the handler further down that closes an open panel, so
   // the two keep the order they had under jQuery, which ran delegated handlers
@@ -164,10 +173,7 @@
   body.addEventListener('click', function (event) {
     var link = event.target.closest('a[href^="#"]');
 
-    if (!link) return;
-    if (body.classList.contains('is-article-visible')) return;
-
-    returnFocus = link;
+    if (link) followed = link;
   });
 
   // tabindex -1 rather than markup: the articles are only ever focused from
@@ -215,6 +221,12 @@
 
     // No such article? Bail.
     if (!article) return;
+
+    // Opened by the link just followed? Then that link gets focus back. Back,
+    // Forward and a link inside a panel leave the return target as it was.
+    if (followed && followed.hash === '#' + id) returnFocus = followed;
+
+    followed = null;
 
     loadDeferred(article);
 
