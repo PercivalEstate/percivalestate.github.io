@@ -98,6 +98,11 @@
   // so a request that never finishes would leave the spinner -- and the
   // several hundred pixels of space reserved for it -- on screen for good.
   // Give up after a while and offer the content directly instead.
+  //
+  // On the deployed site the read-only views arrive as plain tables instead:
+  // .github/scripts/airtable_tables.py takes out each iframe and its spinner
+  // together, so there is nothing here for this to find. It still runs for
+  // the Register form, and for any view whose table could not be built.
   var embedTimeout = 20000;
 
   function watchEmbed(iframe, src) {

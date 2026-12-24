@@ -1888,6 +1888,81 @@ body.is-preload .spinner {
   text-align: center;
 }
 
+/* Airtable views written into the page as tables when the site is deployed
+   (.github/scripts/airtable_tables.py). The stripes and rules are the
+   template's own table styles above; this only fits them to the panel.
+
+   The caption repeats what the paragraph above each table already says, so
+   it is there for screen readers only. */
+.data-table caption {
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.data-table table {
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  vertical-align: top;
+}
+
+.data-table ul {
+  margin: 0;
+}
+
+.data-table tbody th {
+  font-size: 1em;
+  padding: 0.75em;
+}
+
+/* Side by side, four or five columns leave a phone a word or two per line,
+   so each row becomes a card instead: the first field as its heading and the
+   rest beneath it, each with its column's name. Empty fields are left out
+   rather than shown as a bare label. */
+@media screen and (max-width: 736px) {
+  .data-table thead {
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .data-table table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+  }
+
+  .data-table tr {
+    padding: 0.75em 0;
+  }
+
+  /* Only once stacked: in columns it lets the table squeeze words apart. */
+  .data-table tbody th,
+  .data-table td {
+    overflow-wrap: anywhere;
+    padding: 0 0.75em;
+  }
+
+  .data-table td:empty {
+    display: none;
+  }
+
+  .data-table td::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
+  }
+}
+
 .separator {
   font-size: 1.2em; /* Slightly larger for elegance */
   margin: 0 8px; /* Adds balanced spacing */

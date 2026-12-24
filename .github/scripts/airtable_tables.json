@@ -1,0 +1,84 @@
+{
+  "base": "appJq1pubpWtr0S2c",
+  "views": [
+    {
+      "panel": "about",
+      "share": "shr2kbJXZYFex9lFf",
+      "table": "tblQjqzrNmDy906hv",
+      "view": "viwtrkNKfT9ix6YYl",
+      "maxRecords": 20,
+      "fields": [
+        {"name": "Building Name", "type": "text"},
+        {"name": "No. Properties", "type": "text"},
+        {"name": "No. Council Tenants", "type": "text"},
+        {"name": "No. Leaseholders", "type": "text"},
+        {"name": "Facilities", "type": "linked"}
+      ]
+    },
+    {
+      "panel": "news",
+      "share": "shrAyVmVDUVIbNHHs",
+      "table": "tblDWMDYVyc2Z6pNc",
+      "view": "viwbUAEwcaytMR221",
+      "maxRecords": 60,
+      "fields": [
+        {"name": "Notice", "type": "text"},
+        {"name": "Date", "type": "date"},
+        {"name": "Summary", "type": "longtext"}
+      ],
+      "more": "See the letters and notices themselves on Airtable"
+    },
+    {
+      "panel": "facilities",
+      "share": "shrYj3Ty7mf8rWif5",
+      "table": "tbldHulgVUD99yfmJ",
+      "view": "viw6YgphG224dwvgR",
+      "maxRecords": 60,
+      "fields": [
+        {"name": "Facility Name", "type": "text"},
+        {"name": "Facility Type", "type": "text"},
+        {"name": "Facility shared by:", "label": "Shared by", "type": "linked"},
+        {"name": "Location", "type": "url"}
+      ]
+    },
+    {
+      "panel": "recycling",
+      "share": "shrUj0uobvpPBRNst",
+      "table": "tbldHulgVUD99yfmJ",
+      "view": "viwsqshreOxqWeAXV",
+      "maxRecords": 60,
+      "fields": [
+        {"name": "Facility Name", "type": "text"},
+        {"name": "Facility Type", "type": "text"},
+        {"name": "Facility shared by:", "label": "Shared by", "type": "linked"},
+        {"name": "Location", "type": "url"}
+      ]
+    },
+    {
+      "panel": "team",
+      "share": "shr17hNlGjiRksyek",
+      "table": "tblo4T80o0uQII4R3",
+      "view": "viwXVRaZ9BCoA9NeP",
+      "maxRecords": 20,
+      "fields": [
+        {"name": "Full Name", "type": "text"},
+        {"name": "Email Address", "type": "email"},
+        {"name": "Role", "type": "text"},
+        {"name": "Organisation", "type": "text"}
+      ]
+    },
+    {
+      "panel": "contact",
+      "share": "shrlRumOTwu9t4Bi2",
+      "table": "tblEWDvzeIx2wBSdh",
+      "view": "viwBEtMCTyxjj2xLf",
+      "maxRecords": 80,
+      "fields": [
+        {"name": "Department", "type": "text"},
+        {"name": "URL", "type": "url", "linksFirst": true},
+        {"name": "Contact Email", "type": "email"},
+        {"name": "What they can help with", "type": "longtext"}
+      ]
+    }
+  ]
+}
