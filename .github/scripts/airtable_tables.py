@@ -33,13 +33,18 @@ answer.
 Standard library only, so the workflow has nothing to install.
 """
 
+import contextlib
 import csv
 import datetime
 import html
 import json
 import os
 import re
+import signal
+import stat
 import sys
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -73,6 +78,29 @@ def warn(message):
     # ::warning:: shows on the run's summary page as well as in the log.
     prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
     print(prefix + message, flush=True)
+
+
+@contextlib.contextmanager
+def time_limit(seconds):
+    """Stops whatever runs inside after `seconds`, even part-way through a
+    read. The socket timeout alone would not: it starts again with every
+    byte, so a server sending its headers a byte at a time could hold a
+    request for as long as it liked."""
+    main_thread = threading.current_thread() is threading.main_thread()
+    if not (hasattr(signal, "setitimer") and main_thread):
+        yield  # read_within() still checks the time between reads
+        return
+
+    def stop(signum, frame):
+        raise Failure("answer too slow")
+
+    previous = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def read_within(response, until):
@@ -119,7 +147,8 @@ def get_json(url, token):
         wait = min(TIMEOUT, left)
         until = time.monotonic() + wait
         try:
-            with urllib.request.urlopen(request, timeout=wait) as response:
+            with time_limit(wait), \
+                    urllib.request.urlopen(request, timeout=wait) as response:
                 body = read_within(response, until)
         except urllib.error.HTTPError as error:
             busy = error.code == 429 or error.code >= 500
@@ -395,6 +424,30 @@ def find_embed(page, base, view):
     return spinner.start(), end, html.unescape(title.group(1))
 
 
+def write_atomically(path, text):
+    """Replaces the file in one step, so that whatever stops this script
+    part-way -- the workflow step's time limit, a crash -- leaves the page
+    Jekyll built whole, and the site deploys with its embeds.
+
+    The temporary file sits beside the page so that the replacement is a
+    rename, and its name starts with a dot because upload-pages-artifact
+    leaves dotfiles out: even one left behind by a kill is never published.
+    """
+    folder, name = os.path.split(os.path.abspath(path))
+    handle, temp = tempfile.mkstemp(prefix=f".{name}.", suffix=".tmp",
+                                    dir=folder)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(temp, stat.S_IMODE(os.stat(path).st_mode))
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
 def main(argv, get=get_json):
     global stop_at
     if len(argv) != 2:
@@ -406,6 +459,11 @@ def main(argv, get=get_json):
         warn("AIRTABLE_TOKEN is not set, so every panel keeps its Airtable "
              "embed.")
         return 0
+
+    # A step that runs out of time is sent SIGINT, then SIGTERM. Either way,
+    # unwind rather than vanish, so that write_atomically() can tidy up.
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(1))
 
     # newline="" keeps index.html's CRLF line endings as they are.
     with open(path, encoding="utf-8", newline="") as f:
@@ -444,8 +502,7 @@ def main(argv, get=get_json):
         done += 1
 
     if done:
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(page)
+        write_atomically(path, page)
     print(f"{done} of {len(config['views'])} views written as tables.",
           flush=True)
     return 0

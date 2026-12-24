@@ -97,8 +97,16 @@ jobs:
       # are root's and the script below could not replace index.html.
       - run: sudo chown -R "$(id -u):$(id -g)" _site
 
+      # Nothing in this step may stop the deploy. It is stopped at four
+      # minutes whatever Airtable does, and if it fails for any reason --
+      # stopped, crashed, a mistake in the config -- continue-on-error lets
+      # the job go on to upload and deploy. The page is still the one Jekyll
+      # built, whole, because the script only ever replaces it in one step;
+      # the panels keep their embeds and the run shows the failure.
       - name: Write the Airtable views into the page as tables
         if: github.ref == 'refs/heads/main'
+        timeout-minutes: 4
+        continue-on-error: true
         run: python3 .github/scripts/airtable_tables.py _site/index.html
         env:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
