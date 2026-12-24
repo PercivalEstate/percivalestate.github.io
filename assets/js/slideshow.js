@@ -52,6 +52,12 @@
     var lead = 2;
     var requested = 1; // sources[0] is requested at the bottom of this block
     var shown = 0;
+    // Requests that ended in an error. They never join $bgs, so counting them
+    // as in hand would spend the lead on images that are not coming: two such
+    // failures, anywhere in the rotation, stopped fetching for the rest of the
+    // visit, and if they were among the first three requested the backdrop
+    // never moved at all.
+    var failed = 0;
 
     // The loading screen covers the whole page, so it has to come down whatever
     // happens to the images -- a single 404 or a stalled request must not leave
@@ -121,7 +127,14 @@
 
         settle();
       };
-      img.onerror = settle;
+      img.onerror = function () {
+        failed++;
+        // Replace it now rather than at the next tick: if it was the only
+        // other backdrop in hand, the tick has nothing to move on to, and
+        // moving on is the only thing that would otherwise ask for more.
+        if (revealed && willRotate()) requestAhead();
+        settle();
+      };
       img.src = src;
     }
 
@@ -140,9 +153,10 @@
     // $bgs grows more slowly and the rotation cycles what it has, which is what
     // it already did whenever a request stalled.
     function requestAhead() {
-      while (requested < sources.length && requested <= shown + lead) {
-        preload(sources[requested]);
-        requested++;
+      while (requested < sources.length && requested - failed <= shown + lead) {
+        // Counted before the request goes out, so that an error handler
+        // calling back in here never asks for the same image twice.
+        preload(sources[requested++]);
       }
     }
 
