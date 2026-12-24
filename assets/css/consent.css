@@ -122,6 +122,18 @@ body.has-cookie-banner.error-page {
   padding-bottom: calc(2rem + var(--cookie-banner-height, 0px));
 }
 
+/* The padding above lets a visitor scroll anything clear of the banner, but
+   the browser does not know the banner is there. When it scrolls an element
+   into view by itself -- moving focus with Tab, for one -- it stops as soon
+   as the element is inside the window, and the bottom of the window is under
+   the banner: on a 320x568 phone, tabbing through the home page's nav left
+   News and Facilities wholly behind it. Scroll padding of the banner's height
+   makes those scrolls stop above it instead. Once the banner has gone, the
+   fallback returns the property to its initial value. */
+html {
+  scroll-padding-bottom: var(--cookie-banner-height, auto);
+}
+
 @media screen and (max-width: 736px) {
   #cookie-banner {
     padding: 1rem;
