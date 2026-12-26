@@ -128,11 +128,21 @@ body.has-cookie-banner.error-page {
    into view by itself -- moving focus with Tab, for one -- it stops as soon
    as the element is inside the window, and the bottom of the window is under
    the banner: on a 320x568 phone, tabbing through the home page's nav left
-   News and Facilities wholly behind it. Scroll padding of the banner's height
-   makes those scrolls stop above it instead. Once the banner has gone, the
-   fallback returns the property to its initial value. */
+   News and Facilities wholly behind it. Scroll padding makes those scrolls
+   stop above it instead.
+
+   The padding is the reserved height plus 4px for the focus ring. What a
+   keyboard user sees is the ring, a 2px outline drawn 2px outside the
+   element (main.css, a:focus-visible and the rules with it), and the browser
+   scrolls by the element's box alone, so without the 4px the bottom of the
+   ring stopped under the banner. Only the scroll padding gets it: in the
+   body padding it would show as a strip of background between the page's
+   end and the banner, and every page's last link already ends well clear.
+
+   Once the banner has gone the variable is unset, which makes the calc()
+   invalid, and the property falls back to its initial value, auto. */
 html {
-  scroll-padding-bottom: var(--cookie-banner-height, auto);
+  scroll-padding-bottom: calc(var(--cookie-banner-height) + 4px);
 }
 
 @media screen and (max-width: 736px) {
