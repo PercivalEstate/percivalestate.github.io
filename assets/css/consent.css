@@ -100,7 +100,8 @@
   color: #1b1f22 !important;
 }
 
-/* consent.js measures the banner and publishes its height here. Both pages
+/* consent.js measures the banner and publishes the room to keep clear for it
+   here: its height, rounded up with half a pixel to spare. Both pages
    centre their content in the full viewport, so without this the banner simply
    sits on top of whatever that centring put at the bottom of a short screen --
    on a 320x568 phone, the register button. */
