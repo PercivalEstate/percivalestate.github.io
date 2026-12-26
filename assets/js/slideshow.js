@@ -80,8 +80,37 @@
     // seconds.
     // On a slower connection an image that is only slow can be taken for a
     // lost one; askPastStall() keeps what that costs to a single image, and
-    // to none where the browser reports the connection as that slow.
+    // to none where the connection is known to be that slow.
     var quietLimit = 12000;
+    // Safari and Firefox give no estimate of the connection, so there it is
+    // judged by how long the page took to arrive: from the first byte of the
+    // page itself, so that a slow server, DNS lookup or redirect does not
+    // count, until this script runs. In that time about 143 KB comes down:
+    // the rest of the page, its styles and the scripts before this one,
+    // which it waits for, and the fonts, logo and image 1, which share the
+    // line with them (140 to 144 KB at every speed from 32 to 256 kbit/s,
+    // throttled in Chrome over HTTP/1.1). At 80 kbit/s, the speed the wait
+    // above is sized for, that is 14.4 seconds, so a page that took more
+    // than 14 is on a connection where images 2 and 3 can outlast the wait.
+    // GitHub Pages serves HTTP/2, which can send the styles and scripts
+    // ahead of the images, so less may come first (about 100 KB by one
+    // estimate); 14 seconds then means nearer 56 kbit/s, which judges fewer
+    // connections slow and leaves the rest as they were before this check.
+    // If the page comes to load much more ahead of this script, measure it
+    // again.
+    var pageTook = 0;
+    var slowPage = 14000;
+    // Inside try, so that nothing here can stop the failsafe below being
+    // set: a browser without these timings is not judged at all.
+    try {
+      var nav = performance.getEntriesByType('navigation')[0];
+      var firstByte = nav
+        ? nav.responseStart
+        : performance.timing.responseStart - performance.timing.navigationStart;
+      if (firstByte > 0) pageTook = performance.now() - firstByte;
+    } catch (e) {
+      pageTook = 0;
+    }
 
     // The loading screen covers the whole page, so it has to come down whatever
     // happens to the images -- a single 404 or a stalled request must not leave
@@ -221,8 +250,9 @@
     // all where the browser says the visitor has asked it to save data, or
     // estimates the connection at under 100 kbit/s: at that speed images 2
     // and 3 take ten seconds or more on their own, so a quiet request is far
-    // likelier slow than lost. Browsers that give no estimate are left to the
-    // twelve-second wait and the limit of one.
+    // likelier slow than lost. Browsers that give no estimate are judged by
+    // how long the page took to load instead (see slowPage), which says
+    // nothing about a connection that slows down after that.
     //
     // It rides on the rotation's own tick, or, until the first backdrop has
     // arrived and there is a rotation, on a stand-in for it with the same
@@ -236,8 +266,11 @@
     // as that request stays open.
     function askPastStall() {
       if (stalled > 0 || requested >= sources.length) return;
-      var connection = navigator.connection;
-      if (connection && (connection.saveData || connection.downlink < 0.1)) {
+      var connection = navigator.connection || {};
+      if (connection.saveData) return;
+      if (typeof connection.downlink == 'number') {
+        if (connection.downlink < 0.1) return;
+      } else if (pageTook > slowPage) {
         return;
       }
       if (Date.now() - lastActivity < quietLimit) return;
