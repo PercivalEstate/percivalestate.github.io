@@ -181,6 +181,22 @@
 
     if (!link) return;
 
+    // A click with a modifier is left to the browser, which opens the link in
+    // a new tab or window and leaves this page as it is. Nothing opens here,
+    // so nothing is remembered: kept, the link would wait for the next time
+    // its panel opened some other way -- by Back, say -- and take focus when
+    // that panel closed, where Back otherwise leaves it on <body>.
+    if (
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      followed = null;
+      return;
+    }
+
     followed = link;
 
     // A panel's link tapped while another panel is still opening. Left to the
@@ -190,25 +206,17 @@
     // the first, which was never seen. Instead, the link takes the place of
     // the first panel's entry, and the panel switches the way Back and
     // Forward switch panels part-way through a transition. The link of the
-    // panel already opening lets it carry on. A click with a modifier is left
-    // to the browser, which opens it in a new tab.
+    // panel already opening lets it carry on, and as that opens nothing new,
+    // it is not remembered either.
     var target = articleFor(link.hash.substr(1));
 
-    if (
-      !opening ||
-      !target ||
-      event.button ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
+    if (!opening || !target) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
 
     if (target !== opening) location.replace(link.href);
+    else followed = null;
   });
 
   // tabindex -1 rather than markup: the articles are only ever focused from
