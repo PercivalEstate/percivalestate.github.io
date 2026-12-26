@@ -137,6 +137,24 @@
     });
   });
 
+  // A tap on "Follow the video" has Chrome focus its checkbox and then
+  // scroll the checkbox clear of the scroll padding that pad() sets. That
+  // padding is the player itself, so with the player stuck the page jumped
+  // up by 116px to 306px on phones, depending on the screen and on whether
+  // the cookie banner was showing. Do the label's job here instead: focus
+  // the checkbox without scrolling, and toggle it. Safari never focused it
+  // on a tap, and now does, so its box keeps the focus ring after a tap
+  // there too. The listener is on the document because one on the label
+  // makes Chrome show screen readers the label as well as the checkbox.
+  if (follow) {
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('label[for="meeting-follow"]')) return;
+      e.preventDefault();
+      follow.focus({ preventScroll: true });
+      follow.click();
+    });
+  }
+
   // The video has two <source>s: the Council's webcast, then our copy for
   // when the Council takes its webcast down. A failing <source> fires
   // "error" on itself, not on the video, and the browser moves on to the
