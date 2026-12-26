@@ -46,6 +46,7 @@
     var $bgs = [];
     var revealed = false;
     var started = false;
+    var standInTickId = 0; // see startSlideshow()
     // How far ahead of the rotation to fetch, and how far it has got. One
     // backdrop is on screen and the next is wanted in five seconds, so two in
     // hand absorbs a slow response without running away.
@@ -63,8 +64,9 @@
     // -- no image and no error -- would otherwise count as in hand for the
     // whole visit, and when the requests after the first backdrop did that,
     // the rotation had nothing to move on to, and moving on is the only thing
-    // that asks for more: the backdrop stayed on the first photograph. See
-    // askPastStall().
+    // that asks for more: the backdrop stayed on the first photograph. When
+    // image 1 and the two after it did that, there was no rotation at all,
+    // and the page kept its plain background. See askPastStall().
     var stalled = 0;
     var waiting = [];
     // When the fetching last showed any sign of life: a request going out, an
@@ -74,7 +76,8 @@
     // image is asked for. Images 2 and 3 are about 60 KB each and come down
     // together, so the first of them is complete once about 120 KB has
     // arrived, which twelve seconds allows for at 80 kbit/s. The check runs
-    // on the rotation's five-second tick, so the wait is 12 to 17 seconds.
+    // every five seconds (see askPastStall()), so the wait is 12 to 17
+    // seconds.
     // On a slower connection an image that is only slow can be taken for a
     // lost one; askPastStall() keeps what that costs to a single image, and
     // to none where the browser reports the connection as that slow.
@@ -221,14 +224,16 @@
     // likelier slow than lost. Browsers that give no estimate are left to the
     // twelve-second wait and the limit of one.
     //
-    // Riding on the rotation's own tick adds no timer, and never runs under
-    // reduced motion, where there is no tick and the first image is the only
-    // one fetched. Ticks are skipped in a hidden tab, so this asks for nothing
-    // there, but time spent hidden counts as quiet: the first tick after the
-    // visitor comes back can ask for an image. And it only runs while fewer
-    // than two backdrops are in hand, so a request that hangs once the
-    // rotation is moving keeps its place, and the rotation runs one image
-    // ahead instead of two for as long as that request stays open.
+    // It rides on the rotation's own tick, or, until the first backdrop has
+    // arrived and there is a rotation, on a stand-in for it with the same
+    // five-second beat (see startSlideshow()). Neither runs under reduced
+    // motion, where the first image is the only one fetched. Both skip a
+    // hidden tab, so this asks for nothing there, but time spent hidden
+    // counts as quiet: the first tick after the visitor comes back can ask
+    // for an image. And it only runs while fewer than two backdrops are in
+    // hand, so a request that hangs once the rotation is moving keeps its
+    // place, and the rotation runs one image ahead instead of two for as long
+    // as that request stays open.
     function askPastStall() {
       if (stalled > 0 || requested >= sources.length) return;
       var connection = navigator.connection;
@@ -255,9 +260,36 @@
     else gateReady();
 
     function startSlideshow() {
+      if (started) return;
       // Nothing loaded (yet)? Bail -- a later settle() will try again.
-      if (started || $bgs.length == 0) return;
+      if ($bgs.length == 0) {
+        // Until then there is no rotation, so no tick, and something has to
+        // stand in for it: if image 1 and the two asked for after it all
+        // stalled, nothing ever asked for another and the page kept its
+        // plain background for the whole visit. This does only what the tick
+        // does when it has nothing to move on to, so every limit in
+        // askPastStall() holds here too, and it stops as soon as a backdrop
+        // arrives and the tick takes over. If all three stay open, the one
+        // image asked for in their place is shown as a still backdrop: with
+        // only one of them counted as stalled, the other two are still in
+        // hand, and nothing more is asked for. So before the first backdrop
+        // as many as four requests can be open (the three waited on and the
+        // one asked for in their place), where after it there are never
+        // more than three. Once every image has been asked for, this has
+        // nothing left to do, and stops.
+        if (!standInTickId && willRotate()) {
+          standInTickId = window.setInterval(function () {
+            if (requested >= sources.length) {
+              window.clearInterval(standInTickId);
+            } else if (!document.hidden) {
+              askPastStall();
+            }
+          }, settings.delay);
+        }
+        return;
+      }
       started = true;
+      window.clearInterval(standInTickId);
 
       var pos = 0;
       var lastPos = 0;
