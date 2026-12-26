@@ -217,15 +217,26 @@
 
   /* The banner is fixed to the bottom of the window, and both pages centre
      their content in the full viewport height, so on a short screen it lands
-     squarely over the register button. Publishing its height lets the layout
-     centre in what is left instead of behind it. */
+     squarely over the register button. Publishing the room it takes, as
+     --cookie-banner-height, lets the layout centre in what is left instead
+     of behind it. The value is the banner's height rounded up with half a
+     pixel to spare, for the reason below, so it is never less than the
+     banner.
+
+     The banner is rarely a whole number of pixels tall (142.08px on a
+     320x568 phone, 139.94px at 390x844), and offsetHeight rounds it to the
+     nearest pixel, sometimes down. Chrome also scrolls a focused link to a
+     whole pixel, which can leave it up to half a pixel past the scroll
+     padding. Either way, keyboard focus could stop a fraction of a pixel
+     under the banner's top border, so the height is taken unrounded and
+     rounded up with half a pixel to spare. */
   function reserveSpace() {
     var banner = document.getElementById('cookie-banner');
     if (!banner) return;
 
     document.documentElement.style.setProperty(
       '--cookie-banner-height',
-      banner.offsetHeight + 'px'
+      Math.ceil(banner.getBoundingClientRect().height + 0.5) + 'px'
     );
     document.body.classList.add('has-cookie-banner');
   }
