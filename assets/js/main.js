@@ -66,11 +66,13 @@
   //
   // opening is the panel a showArticle call is still bringing in: set when the
   // call starts its timers and cleared once the panel is shown, or by any
-  // newer call.
+  // newer call. openedByLink says whether a link followed here brought it
+  // in, rather than Back or Forward.
   var delay = 325,
     locked = false,
     step = 0,
-    opening = null;
+    opening = null,
+    openedByLink = false;
 
   // Methods.
   // Content images and Airtable embeds inside the panels carry data-src rather
@@ -203,20 +205,27 @@
     // handler below, the tap would close the first panel, adding a history
     // entry for the home page, and the link would then add one of its own:
     // Back from the second panel would close it, and the next Back would open
-    // the first, which was never seen. Instead, the link takes the place of
-    // the first panel's entry, and the panel switches the way Back and
-    // Forward switch panels part-way through a transition. The link of the
+    // the first, which was never seen. Instead, the panel switches the way
+    // Back and Forward switch panels part-way through a transition, and the
+    // link takes the place of the first panel's entry -- when a link followed
+    // here added that entry a moment ago. A panel reached by Back or Forward
+    // is on an entry the visitor already had, with more history beside it,
+    // so the link adds its own after it, as any link does. The link of the
     // panel already opening lets it carry on, and as that opens nothing new,
     // it is not remembered either.
     var target = articleFor(link.hash.substr(1));
 
     if (!opening || !target) return;
 
-    event.preventDefault();
     event.stopImmediatePropagation();
 
-    if (target !== opening) location.replace(link.href);
-    else followed = null;
+    if (target === opening) {
+      event.preventDefault();
+      followed = null;
+    } else if (openedByLink) {
+      event.preventDefault();
+      location.replace(link.href);
+    }
   });
 
   // tabindex -1 rather than markup: the articles are only ever focused from
@@ -267,7 +276,9 @@
 
     // Opened by the link just followed? Then that link gets focus back. Back,
     // Forward and a link inside a panel leave the return target as it was.
-    if (followed && followed.hash === '#' + id) returnFocus = followed;
+    var byLink = !!followed && followed.hash === '#' + id;
+
+    if (byLink) returnFocus = followed;
 
     followed = null;
 
@@ -328,6 +339,7 @@
     locked = true;
 
     opening = article;
+    openedByLink = byLink;
 
     // Article already visible? Just swap articles.
     if (body.classList.contains('is-article-visible')) {
