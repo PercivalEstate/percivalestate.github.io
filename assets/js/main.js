@@ -243,11 +243,61 @@
     return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
   }
 
-  function restoreFocus() {
-    if (returnFocus && returnFocus.isConnected && isVisible(returnFocus))
-      returnFocus.focus();
+  // Closing a panel puts the home page back where it was when the panel
+  // opened over it, and then hands focus back to the link that opened it.
+  //
+  // The template scrolled to the top here instead: the home page comes back
+  // at whatever scroll the panel was left at, cut short to its own height --
+  // part-way down the header, or at the footer after a long panel. But the
+  // top also undid the scroll that handing focus back had made, and could
+  // leave the link below the fold or behind the cookie banner. Where the
+  // visitor was undoes the panel's scroll just as well. If the link is not
+  // fully in view there (after the phone is turned, say), the same scroll
+  // brings it in, clear of the banner. A deep link goes back to the top,
+  // where the page was when it opened.
+  var homeScroll = 0;
+
+  // Where an element will be on screen once the header or footer around it
+  // has grown back to full size. Both come back at scale(0.95) and grow
+  // about their centre over 0.325 s. focus() measures them as they are at
+  // the start, so a link it scrolled into view could stop 12 px short.
+  function settledRect(el) {
+    var r = el.getBoundingClientRect();
+    var box = el.closest('#header, #footer');
+    var t = box ? getComputedStyle(box).transform : 'none';
+    var scale = parseFloat(t.split('(')[1]); // matrix(a, ...) or none
+    var c;
+
+    if (!scale || scale === 1) return r;
+
+    c = box.getBoundingClientRect();
+    c = c.top + c.height / 2;
+
+    return { top: c + (r.top - c) / scale, bottom: c + (r.bottom - c) / scale };
+  }
+
+  function restoreHome() {
+    var link = returnFocus;
+    var root = document.documentElement;
+    var r, room;
 
     returnFocus = null;
+    window.scrollTo(0, homeScroll);
+
+    if (!link || !link.isConnected || !isVisible(link)) return;
+
+    // Bring the link fully into view where it will be, above the room the
+    // cookie banner keeps with scroll-padding (consent.css), in the same
+    // scroll, and focus it without letting the browser scroll again.
+    r = settledRect(link);
+    room =
+      root.clientHeight -
+      (parseFloat(getComputedStyle(root).scrollPaddingBottom) || 0);
+
+    if (r.bottom > room) window.scrollBy(0, Math.round(r.bottom - room));
+    else if (r.top < 0) window.scrollBy(0, Math.round(r.top));
+
+    link.focus({ preventScroll: true });
   }
 
   // A fragment is whatever someone put after the # -- it arrives from the
@@ -288,6 +338,10 @@
 
     opening = null;
 
+    // Opening over the home page? Then this is where closing goes back to.
+    if (!body.classList.contains('is-article-visible'))
+      homeScroll = window.pageYOffset;
+
     // Handle lock.
 
     // Already locked? Speed through "show" steps w/o delays.
@@ -305,6 +359,12 @@
         if (el !== article) hide(el);
       });
 
+      // Is the home page still on screen? It is in the 325 ms after another
+      // panel began opening over it, when a second link or a new hash
+      // switches before that panel has appeared, and in the 325 ms after a
+      // close has brought it back. Either way it is at the visitor's scroll.
+      var homeShown = isVisible(header);
+
       // Hide header, footer.
       hide(header);
       hide(footer);
@@ -315,6 +375,10 @@
 
       // Activate article.
       article.classList.add('active');
+
+      // Start the panel from the top, as the slow path does, so that it does
+      // not open part-way down. A deep link is left as it was.
+      if (homeShown && !initial) window.scrollTo(0, 0);
 
       // A deep link arrives with focus on <body> and no header behind the
       // panel to tab through, so there is nothing to move and, later,
@@ -467,10 +531,7 @@
 
       // The header is back and unblurred, so the link that opened the panel
       // can hold focus again.
-      restoreFocus();
-
-      // Window stuff.
-      window.scrollTo(0, 0);
+      restoreHome();
 
       return;
     }
@@ -501,10 +562,7 @@
 
         // The header is back and unblurred, so the link that opened the panel
         // can hold focus again.
-        restoreFocus();
-
-        // Window stuff.
-        window.scrollTo(0, 0);
+        restoreHome();
 
         // Unlock, unless a newer call holds the lock now.
         window.setTimeout(function () {
