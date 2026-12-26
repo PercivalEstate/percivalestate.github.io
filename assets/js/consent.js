@@ -229,19 +229,47 @@
      whole pixel, which can leave it up to half a pixel past the scroll
      padding. Either way, keyboard focus could stop a fraction of a pixel
      under the banner's top border, so the height is taken unrounded and
-     rounded up with half a pixel to spare. */
+     rounded up with half a pixel to spare.
+
+     It is written only when it changes, because the observer below calls
+     this on every change to the banner's size. */
   function reserveSpace() {
     var banner = document.getElementById('cookie-banner');
     if (!banner) return;
 
-    document.documentElement.style.setProperty(
-      '--cookie-banner-height',
-      Math.ceil(banner.getBoundingClientRect().height + 0.5) + 'px'
-    );
+    var root = document.documentElement;
+    var height = Math.ceil(banner.getBoundingClientRect().height + 0.5) + 'px';
+
+    if (root.style.getPropertyValue('--cookie-banner-height') !== height) {
+      root.style.setProperty('--cookie-banner-height', height);
+    }
     document.body.classList.add('has-cookie-banner');
   }
 
+  /* The banner is first measured as soon as it is added, which on a first
+     visit is usually before the web fonts have arrived. In the fallback
+     font it can wrap to an extra line -- 165.77px against 147.22px on the
+     404 page at 360px wide -- and nothing measured it again short of a
+     resize, so the page kept a strip of reserved space that was too big.
+     A ResizeObserver measures it again whenever its size changes, whatever
+     the cause: fonts arriving, the window changing, or the visitor's text
+     size. The new value is written in the next frame rather than inside
+     the observer's callback, so a change it causes can never feed back
+     into the same frame as a ResizeObserver loop. */
+  var bannerObserver = null;
+
+  function watchBanner(banner) {
+    if (typeof window.ResizeObserver !== 'function') return;
+
+    bannerObserver = new window.ResizeObserver(function () {
+      window.requestAnimationFrame(reserveSpace);
+    });
+    bannerObserver.observe(banner);
+  }
+
   function releaseSpace() {
+    if (bannerObserver) bannerObserver.disconnect();
+    bannerObserver = null;
     document.documentElement.style.removeProperty('--cookie-banner-height');
     document.body.classList.remove('has-cookie-banner');
   }
@@ -253,6 +281,7 @@
     banner = buildBanner();
     document.body.appendChild(banner);
     reserveSpace();
+    watchBanner(banner);
     return banner;
   }
 
@@ -275,9 +304,13 @@
   }
 
   /* Rotating the phone or growing the text reflows the banner to a different
-     number of lines, so the reserved strip has to be remeasured. */
+     number of lines, so the reserved strip has to be remeasured. The
+     observer above does that where there is one; this covers browsers
+     without ResizeObserver. */
   window.addEventListener('resize', function () {
-    if (document.getElementById('cookie-banner')) reserveSpace();
+    if (!bannerObserver && document.getElementById('cookie-banner')) {
+      reserveSpace();
+    }
   });
 
   function init() {
