@@ -343,6 +343,7 @@
   function restoreHome() {
     var link = returnFocus;
     var root = document.documentElement;
+    var view = window.visualViewport;
     var style, r, top, bottom;
 
     returnFocus = null;
@@ -361,6 +362,15 @@
     top = Math.max(parseFloat(style.scrollPaddingTop) || 0, 4);
     bottom = Math.max(parseFloat(style.scrollPaddingBottom) || 0, 4);
     bottom = root.clientHeight - bottom;
+
+    // Pinch-zoomed in, only part of the window is on screen: keep the link
+    // inside that part as well. In Chrome, scrolling the window carries the
+    // zoomed view along with it, so the same scroll does it (measured in
+    // Chrome only; it cannot move the zoomed view sideways).
+    if (view && view.scale > 1) {
+      top = Math.max(top, view.offsetTop + 4);
+      bottom = Math.min(bottom, view.offsetTop + view.height - 4);
+    }
 
     if (r.bottom > bottom) window.scrollBy(0, Math.round(r.bottom - bottom));
     else if (r.top < top) window.scrollBy(0, Math.round(r.top - top));
