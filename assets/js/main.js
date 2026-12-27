@@ -340,11 +340,57 @@
     return { top: c + (r.top - c) / scale, bottom: c + (r.bottom - c) / scale };
   }
 
+  // While the intro grows the title block upwards, the nav stays where it
+  // is but the logo above it moves up, and Chrome's scroll anchoring
+  // follows the logo: it scrolls the page back by as much, so a link that
+  // restoreHome() has just brought into view slides back below the window
+  // (by 67px at 1280x560). So anchoring is turned off on the root while
+  // the transitions that change the layout run, and on again when they
+  // have ended or been cancelled. Not for longer: anchoring is what keeps
+  // the page still while panel images and the Airtable embeds load.
+  var anchorHolds = 0;
+
+  function holdAnchoring(running) {
+    var root = document.documentElement;
+    var done;
+
+    try {
+      done = running
+        .filter(function (a) {
+          return !/^(opacity|transform|filter|box-shadow|(.+-)?color)$/.test(
+            a.transitionProperty
+          );
+        })
+        .map(function (a) {
+          return a.finished.catch(function () {});
+        });
+      if (!done.length) return;
+      done = Promise.all(done);
+    } catch (e) {
+      return;
+    }
+
+    anchorHolds += 1;
+    root.style.overflowAnchor = 'none';
+
+    // Once they end, their last step is still to be laid out, in that same
+    // frame (with reduced motion, it is the whole of the change), so turn
+    // anchoring back on in the frame after.
+    done.then(function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          anchorHolds -= 1;
+          if (!anchorHolds) root.style.overflowAnchor = '';
+        });
+      });
+    });
+  }
+
   function restoreHome() {
     var link = returnFocus;
     var root = document.documentElement;
     var view = window.visualViewport;
-    var style, r, top, bottom;
+    var style, running, r, top, bottom;
 
     returnFocus = null;
     window.scrollTo(0, homeScroll);
@@ -358,7 +404,8 @@
     // out, main.css) is not cut off when there is no banner. The banner's
     // padding already includes those 4px.
     style = getComputedStyle(root);
-    r = settledRect(link, runningTransitions());
+    running = runningTransitions();
+    r = settledRect(link, running);
     top = Math.max(parseFloat(style.scrollPaddingTop) || 0, 4);
     bottom = Math.max(parseFloat(style.scrollPaddingBottom) || 0, 4);
     bottom = root.clientHeight - bottom;
@@ -371,6 +418,8 @@
       top = Math.max(top, view.offsetTop + 4);
       bottom = Math.min(bottom, view.offsetTop + view.height - 4);
     }
+
+    holdAnchoring(running);
 
     if (r.bottom > bottom) window.scrollBy(0, Math.round(r.bottom - bottom));
     else if (r.top < top) window.scrollBy(0, Math.round(r.top - top));
