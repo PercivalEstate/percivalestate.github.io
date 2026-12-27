@@ -257,11 +257,75 @@
   // where the page was when it opened.
   var homeScroll = 0;
 
-  // Where an element will be on screen once the header or footer around it
-  // has grown back to full size. Both come back at scale(0.95) and grow
-  // about their centre over 0.325 s. focus() measures them as they are at
-  // the start, so a link it scrolled into view could stop 12 px short.
-  function settledRect(el) {
+  // The transitions running in the header and footer, where the browser
+  // lists them (getAnimations), or none.
+  function runningTransitions() {
+    var list = [];
+
+    try {
+      [header, footer].forEach(function (box) {
+        if (!box) return;
+
+        box.getAnimations({ subtree: true }).forEach(function (a) {
+          if (!a.transitionProperty || a.playState !== 'running') return;
+          if (a.currentTime !== null) list.push(a);
+        });
+      });
+    } catch (e) {
+      return [];
+    }
+
+    return list;
+  }
+
+  // Where an element will be on screen once the header and footer have
+  // settled. On a close both come back at scale(0.95) and grow about their
+  // centre over 0.325 s. For about a second after the page loads, the
+  // header's intro is also still growing its title block (is-preload,
+  // main.css). At first the block grows upwards and the nav stays where it
+  // is; once the header reaches the top of the page, the block pushes the
+  // nav and the footer down. Measured as they are, a link could end 12px
+  // short of where it was meant to be because of the scale, and during the
+  // intro up to 63px below the window, or 124px under the cookie banner
+  // (at 1280x560).
+  //
+  // So the transitions running in the header and footer are moved to just
+  // before their end while the element is measured, and then put back.
+  // Nothing is drawn in between, so the intro and the fade carry on as
+  // they were. If they cannot be listed or moved, the element is measured
+  // as it is, with the scale undone by arithmetic.
+  function settledRect(el, running) {
+    var moved = [];
+    var r = null;
+
+    try {
+      running.forEach(function (a) {
+        var timing = a.effect.getComputedTiming();
+
+        moved.push([a, a.currentTime]);
+        // 1ms before the end, or 1% of the 0.01ms that reduced motion
+        // leaves (main.css), where 1ms would land in the delay.
+        a.currentTime =
+          timing.endTime - Math.min(1, timing.activeDuration / 100);
+      });
+      r = unscaledRect(el);
+    } catch (e) {
+      // Measured below instead, as it is.
+    } finally {
+      moved.forEach(function (m) {
+        try {
+          m[0].currentTime = m[1];
+        } catch (e) {
+          // Nothing more can be done for this one.
+        }
+      });
+    }
+
+    return r || unscaledRect(el);
+  }
+
+  // An element's rect with the scale its header or footer is at undone.
+  function unscaledRect(el) {
     var r = el.getBoundingClientRect();
     var box = el.closest('#header, #footer');
     var t = box ? getComputedStyle(box).transform : 'none';
@@ -293,7 +357,7 @@
     // out, main.css) is not cut off when there is no banner. The banner's
     // padding already includes those 4px.
     style = getComputedStyle(root);
-    r = settledRect(link);
+    r = settledRect(link, runningTransitions());
     top = Math.max(parseFloat(style.scrollPaddingTop) || 0, 4);
     bottom = Math.max(parseFloat(style.scrollPaddingBottom) || 0, 4);
     bottom = root.clientHeight - bottom;
