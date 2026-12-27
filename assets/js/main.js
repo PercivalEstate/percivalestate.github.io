@@ -279,23 +279,27 @@
   function restoreHome() {
     var link = returnFocus;
     var root = document.documentElement;
-    var r, room;
+    var style, r, top, bottom;
 
     returnFocus = null;
     window.scrollTo(0, homeScroll);
 
     if (!link || !link.isConnected || !isVisible(link)) return;
 
-    // Bring the link fully into view where it will be, above the room the
-    // cookie banner keeps with scroll-padding (consent.css), in the same
-    // scroll, and focus it without letting the browser scroll again.
+    // Bring the link fully into view where it will be, in the same scroll,
+    // and focus it without letting the browser scroll again. Keep the room
+    // the cookie banner reserves with scroll-padding (consent.css), and in
+    // any case 4px at each edge, so that the focus ring (a 2px outline 2px
+    // out, main.css) is not cut off when there is no banner. The banner's
+    // padding already includes those 4px.
+    style = getComputedStyle(root);
     r = settledRect(link);
-    room =
-      root.clientHeight -
-      (parseFloat(getComputedStyle(root).scrollPaddingBottom) || 0);
+    top = Math.max(parseFloat(style.scrollPaddingTop) || 0, 4);
+    bottom = Math.max(parseFloat(style.scrollPaddingBottom) || 0, 4);
+    bottom = root.clientHeight - bottom;
 
-    if (r.bottom > room) window.scrollBy(0, Math.round(r.bottom - room));
-    else if (r.top < 0) window.scrollBy(0, Math.round(r.top));
+    if (r.bottom > bottom) window.scrollBy(0, Math.round(r.bottom - bottom));
+    else if (r.top < top) window.scrollBy(0, Math.round(r.top - top));
 
     link.focus({ preventScroll: true });
   }
