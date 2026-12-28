@@ -253,8 +253,9 @@
   // leave the link below the fold or behind the cookie banner. Where the
   // visitor was undoes the panel's scroll just as well. If the link is not
   // fully in view there (after the phone is turned, say), the same scroll
-  // brings it in, clear of the banner. A deep link goes back to the top,
-  // where the page was when it opened.
+  // brings it in, clear of the banner, unless the visitor would watch the
+  // page move to a link that nothing marks (restoreHome). A deep link goes
+  // back to the top, where the page was when it opened.
   var homeScroll = 0;
 
   // The transitions running in the header and footer, where the browser
@@ -386,10 +387,12 @@
     });
   }
 
-  function restoreHome() {
+  // seen: some of the home page was on screen as the close began.
+  function restoreHome(seen) {
     var link = returnFocus;
     var root = document.documentElement;
     var view = window.visualViewport;
+    var ring = true;
     var style, running, r, top, bottom;
 
     returnFocus = null;
@@ -397,12 +400,35 @@
 
     if (!link || !link.isConnected || !isVisible(link)) return;
 
-    // Bring the link fully into view where it will be, in the same scroll,
-    // and focus it without letting the browser scroll again. Keep the room
-    // the cookie banner reserves with scroll-padding (consent.css), and in
-    // any case 4px at each edge, so that the focus ring (a 2px outline 2px
-    // out, main.css) is not cut off when there is no banner. The banner's
-    // padding already includes those 4px.
+    // Hand focus back without letting the browser scroll. After a close
+    // from the keyboard the browser shows the link's focus ring
+    // (:focus-visible, main.css). After a mouse or touch close of a panel
+    // opened the same way it does not, and nothing on screen marks the
+    // link. Most closes bring the home page back from behind the panel,
+    // so bringing the link into view is not seen, and the visitor finds
+    // the link they followed. A close that
+    // overtakes the opening brings the page back while it is still on
+    // screen, and there a scroll to an unmarked link would only move the
+    // page in front of them. So in that one case the link is not brought
+    // into view and anchoring is not held off: it ends wherever the intro
+    // leaves it, below the window or the banner. Where the selector is not
+    // supported (Safari before 15.4), matches() throws and the link is
+    // brought into view as before.
+    link.focus({ preventScroll: true });
+
+    try {
+      ring = link.matches(':focus-visible');
+    } catch (e) {
+      // Unsupported: bring it into view.
+    }
+
+    if (!ring && seen) return;
+
+    // Bring it fully into view where it will be, in the same scroll. Keep
+    // the room the cookie banner reserves with scroll-padding (consent.css),
+    // and in any case 4px at each edge, so that the ring (a 2px outline 2px
+    // out) is not cut off when there is no banner. The banner's padding
+    // already includes those 4px.
     style = getComputedStyle(root);
     running = runningTransitions();
     r = settledRect(link, running);
@@ -423,8 +449,6 @@
 
     if (r.bottom > bottom) window.scrollBy(0, Math.round(r.bottom - bottom));
     else if (r.top < top) window.scrollBy(0, Math.round(r.top - top));
-
-    link.focus({ preventScroll: true });
   }
 
   // A fragment is whatever someone put after the # -- it arrives from the
@@ -630,6 +654,14 @@
 
     // Already locked? Speed through "hide" steps w/o delays.
     if (locked) {
+      // Is any of the home page still on screen? Only when this close
+      // overtakes an opening that is still fading it out: once the panel
+      // has appeared, the header is display: none. Read before the header
+      // is shown again, because shown from display: none it does not fade
+      // in, and reads as opaque at once.
+      var seen =
+        isVisible(header) && parseFloat(getComputedStyle(header).opacity) > 0;
+
       // Mark as switching.
       body.classList.add('is-switching');
 
@@ -658,7 +690,7 @@
 
       // The header is back and unblurred, so the link that opened the panel
       // can hold focus again.
-      restoreHome();
+      restoreHome(seen);
 
       return;
     }
@@ -688,8 +720,8 @@
         body.classList.remove('is-article-visible');
 
         // The header is back and unblurred, so the link that opened the panel
-        // can hold focus again.
-        restoreHome();
+        // can hold focus again. It was hidden until now.
+        restoreHome(false);
 
         // Unlock, unless a newer call holds the lock now.
         window.setTimeout(function () {
